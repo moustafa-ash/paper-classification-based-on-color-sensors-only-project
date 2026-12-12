@@ -1,0 +1,8 @@
+* text=auto
+*.md text eol=lf
+/.gitignore text eol=lf
+/.gitattributes text eol=lf
+/data/data_raw/paper_scans.csv -text whitespace=cr-at-eol
+/scripts/data_collection/log_scans.py -text
+/arduino/paper_classifier/paper_classifier.ino -text
+/images/hardware/paper-classifier-wiring.png binary
