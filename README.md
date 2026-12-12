@@ -74,4 +74,4 @@ The [original CSV](data/data_raw/paper_scans.csv) contains **250 labeled scans**
 
 ## Contributing
 
-Read the [team and agent guide](agent.md) before starting. Coordinate with the assigned teammates, open a task branch and pull request, and obtain Moustafa Mohamed's review before merging into `main`.
+Read the [team and agent guide](AGENTS.md) before starting. Coordinate with the assigned teammates, open a task branch and pull request, and obtain Moustafa Mohamed's review before merging into `main`.
