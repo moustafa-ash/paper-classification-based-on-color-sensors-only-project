@@ -26,11 +26,11 @@ The diagram is a hardware reference. Its example labels come from an earlier des
 
 ## Dataset
 
-Use [training_scans.csv](data/data_clean/training_scans.csv) for model development. This December 14, 2026 snapshot contains **312 real scans** across five classes. It already includes both batches below. The independent test set will come from newly purchased sheets.
+Start EDA and cleaning with [training_scans.csv](data/data_raw/training_scans.csv). This December 14, 2026 snapshot contains **312 raw scans** across five classes. Load this file alone because it already includes both batches below. Cleaning is pending. Save the cleaned output in [data/data_clean/](data/data_clean/) once the cleaning decisions are documented. The independent test set will come from newly purchased sheets.
 
 The [original CSV](data/data_raw/paper_scans.csv) contains **250 labeled scans** across five classes. The team scanned different spots on approximately 23–25 physical sheets, including 8–10 black matte sheets, 3 large cardboard pieces, and 4 sheets each of white printing, glossy, and light-blue craft paper. The cardboard included brown, white-coated, and black-painted surfaces. Individual sheet IDs and per-scan surface colors were not recorded. Use timestamps to investigate duplicate records. CSV order cannot establish sheet identity.
 
-The [December 14 batch](data/data_raw/paper_scans_train_2026-12-14.csv) contains **62 scans from eight identified sheets**. Sheets `C01` through `C07` were yellow, orange, red, green, blue, brown and black craft paper, respectively. Sheet `CB01` was brown cardboard. The [correction log](data/data_clean/paper_scans_train_corrections.csv) records the spelling correction from `brwon` to `brown` for batch rows 54–62 before archiving. The archived batch matches the log's `sha256_after`.
+The [December 14 batch](data/data_raw/paper_scans_train_2026-12-14.csv) contains **62 scans from eight identified sheets**. Sheets `C01` through `C07` were yellow, orange, red, green, blue, brown and black craft paper, respectively. Sheet `CB01` was brown cardboard. The [correction log](data/audit/paper_scans_train_corrections.csv) records the spelling correction from `brwon` to `brown` for batch rows 54–62 before archiving. The archived batch matches the log's `sha256_after`.
 
 | Paper type | Original | December 14 | Training total |
 | --- | ---: | ---: | ---: |
@@ -66,6 +66,7 @@ Use the four sensor readings and their derivatives as predictors. See the [class
 | [`scripts/`](scripts/) and [`arduino/`](arduino/) | Collection logger and ESP32 firmware |
 | [`notebooks/`](notebooks/) | Exploratory analysis and experiment notebooks |
 | [`data/data_raw/`](data/data_raw/), [`data/data_clean/`](data/data_clean/), and [`data/data_preprocessed/`](data/data_preprocessed/) | Original scans, cleaned data, and derived data |
+| [`data/audit/`](data/audit/) | Row-level corrections and other audit records |
 | [`models/`](models/) and [`results/`](results/) | Future model artifacts and evaluation results |
 
 ## Team
