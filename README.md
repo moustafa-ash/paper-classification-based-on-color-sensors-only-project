@@ -6,11 +6,19 @@ This university machine learning project studies whether readings from a low-cos
 
 ## Hardware and data collection
 
-A NodeMCU ESP-32S V1.1 reads the frequency output of a GY-31 module with a TCS3200 color sensor. Pressing the scan button triggers the firmware to measure red, green, blue, and clear channels. The Python logger records the scan timestamp, the class entered by the operator, and the four readings.
+A NodeMCU ESP-32S V1.1 reads the frequency output of a GY-31 module with a TCS3200 color sensor. Pressing the scan button triggers the firmware to measure red, green, blue, and clear channels.
 
 - Open [the sketch](arduino/paper_classifier/paper_classifier.ino) in Arduino IDE with ESP32 board support to inspect or reproduce the firmware.
-- [The logger](scripts/data_collection/log_scans.py) uses Python 3 and `pySerial`. It connects at 115200 baud. `COM3` is the default, and `--port` selects the board's actual port. Close Arduino Serial Monitor before opening the logger.
-- The logger appends to a separate `paper_scans.csv` beside the script. That output is ignored by Git. The archived course dataset is under [`data/data_raw/`](data/data_raw/).
+- Install pySerial with `python -m pip install pyserial` and close Arduino Serial Monitor. Run one logger at a time from the repository root. Both use 115200 baud and default to `COM3`. Append `--port COM5` if the board is on COM5.
+
+| Purpose | Command | Local output in [scripts/data_collection/](scripts/data_collection/) |
+| --- | --- | --- |
+| Additional training scans | `python scripts/data_collection/log_scans.py` | `paper_scans_train.csv` |
+| Final test scans on newly purchased, reserved sheets | `python scripts/data_collection/log_test_scans.py` | `paper_scans_test.csv` |
+
+Enter `class, sheet ID, color` on one line, for example `colored craft paper, C08, red` for training or `colored craft paper, TEST-C01, red` for a different test sheet. Use a unique ID per physical sheet across both datasets. Wait for **Ready**, then press **SCAN** once per spot. Enter another line when the sheet or surface color changes. Keep the same ID for different spots or colors on the same sheet. Press **Ctrl+C** to stop.
+
+The loggers check IDs against both local CSVs and archived `data/data_raw/paper_scans_train_*.csv` batches. Keep the local files together. Git ignores both outputs, so coordinate sheet IDs across machines. When archiving another batch, include only newly collected scans and check timestamps against earlier batches. Reserve the test file for final evaluation.
 
 ![Wiring reference for the NodeMCU ESP-32S and GY-31 sensor](images/hardware/paper-classifier-wiring.png)
 
@@ -18,16 +26,22 @@ The diagram is a hardware reference. Its example labels come from an earlier des
 
 ## Dataset
 
-The [original CSV](data/data_raw/paper_scans.csv) contains **250 labeled scans** across five classes. Each row represents one scan. The number of distinct physical sheets and the grouping of scans by sheet are unknown.
+Use [training_scans.csv](data/data_clean/training_scans.csv) for model development. This December 14, 2026 snapshot contains **312 real scans** across five classes. It already includes both batches below. The independent test set will come from newly purchased sheets.
 
-| Paper type | Scans |
-| --- | ---: |
-| Black matte paper | 49 |
-| Cardboard | 70 |
-| Colored craft paper | 52 |
-| Glossy paper | 32 |
-| White printing paper | 47 |
-| **Total** | **250** |
+The [original CSV](data/data_raw/paper_scans.csv) contains **250 labeled scans** across five classes. The team scanned different spots on approximately 23–25 physical sheets, including 8–10 black matte sheets, 3 large cardboard pieces, and 4 sheets each of white printing, glossy, and light-blue craft paper. The cardboard included brown, white-coated, and black-painted surfaces. Individual sheet IDs and per-scan surface colors were not recorded. Use timestamps to investigate duplicate records. CSV order cannot establish sheet identity.
+
+The [December 14 batch](data/data_raw/paper_scans_train_2026-12-14.csv) contains **62 scans from eight identified sheets**. Sheets `C01` through `C07` were yellow, orange, red, green, blue, brown and black craft paper, respectively. Sheet `CB01` was brown cardboard. The [correction log](data/data_clean/paper_scans_train_corrections.csv) records the spelling correction from `brwon` to `brown` for batch rows 54–62 before archiving. The archived batch matches the log's `sha256_after`.
+
+| Paper type | Original | December 14 | Training total |
+| --- | ---: | ---: | ---: |
+| Black matte paper | 49 | 0 | 49 |
+| Cardboard | 70 | 9 | 79 |
+| Colored craft paper | 52 | 53 | 105 |
+| Glossy paper | 32 | 0 | 32 |
+| White printing paper | 47 | 0 | 47 |
+| **Total** | **250** | **62** | **312** |
+
+To reproduce the training table, align the columns by name and append the December 14 batch to the original in file order. Leave the two new metadata fields blank for the original scans. Counting data rows from 1 and excluding headers, rows 1–250 map directly to the original CSV and rows 251–312 map to batch rows 1–62. All measured readings are preserved.
 
 | Column | Meaning |
 | --- | --- |
@@ -37,6 +51,10 @@ The [original CSV](data/data_raw/paper_scans.csv) contains **250 labeled scans**
 | `green_hz` | Measured sensor output frequency through the green filter, in hertz |
 | `blue_hz` | Measured sensor output frequency through the blue filter, in hertz |
 | `clear_hz` | Measured sensor output frequency through the clear channel, in hertz |
+| `sheet_id` | Physical sheet identifier for grouping scans in validation, blank when unknown |
+| `color` | Observed color for coverage and error analysis, blank when unknown |
+
+Use the four sensor readings and their derivatives as predictors. See the [class imbalance experiment plan](AGENTS.md#compare-class-imbalance-strategies) for the baseline, class weighting, SMOTE and Gaussian noise comparisons.
 
 ## Repository layout
 
