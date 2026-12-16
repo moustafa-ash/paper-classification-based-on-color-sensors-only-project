@@ -56,6 +56,14 @@ To reproduce the training table, align the columns by name and append the Decemb
 
 Use the four sensor readings and their derivatives as predictors. See the [class imbalance experiment plan](AGENTS.md#compare-class-imbalance-strategies) for the baseline, class weighting, SMOTE and Gaussian noise comparisons.
 
+### Reproduce the cleaned snapshot
+
+Run all cells of [02_clean.ipynb](notebooks/02_clean.ipynb) from the repository root or the notebooks directory with NumPy and pandas 2.0 or later. The notebook reads the December 14 archive only to verify the timestamp, class, sheet ID and color of each corresponding training record. A mismatch stops the export and reports the affected training rows.
+
+The audit records SHA-256 hashes for both inputs and the clean CSV. It omits the run time so identical inputs reproduce identical files. Each transformation reports how many rows it processed and which rows gained a field or changed a value. All 312 rows receive an audit note. The separate flagged row list identifies the scans requiring review. Keep the note out of model inputs because the outlier check uses class labels.
+
+Run `python -m unittest discover -s tests -v` from the repository root with Python 3.11 or later. The tests run the notebook cells against temporary copies.
+
 ## Repository layout
 
 | Directory | Purpose |

@@ -311,4 +311,3 @@ source_row,timestamp,class,red_hz,green_hz,blue_hz,clear_hz,sheet_id,color,audit
 310,2026-12-14T23:11:01.819+02:00,cardboard,713.5,548.0,514.0,1713.5,CB01,brown,verified_ok
 311,2026-12-14T23:11:06.395+02:00,cardboard,818.9,618.8,572.9,1930.5,CB01,brown,verified_ok
 312,2026-12-14T23:11:14.918+02:00,cardboard,1145.2,841.5,763.4,2656.7,CB01,brown,verified_ok
-

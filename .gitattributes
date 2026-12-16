@@ -7,3 +7,10 @@
 /scripts/data_collection/log_scans.py -text
 /arduino/paper_classifier/paper_classifier.ino -text
 /images/hardware/paper-classifier-wiring.png binary
+
+# Keep the merged snapshot hash and regenerated cleaning artifacts portable.
+/data/data_raw/training_scans.csv text eol=lf
+/data/data_clean/training_scans_clean.csv text eol=lf
+/data/audit/cleaning_audit_log.json text eol=lf
+/notebooks/02_clean.ipynb text eol=lf
+/tests/test_cleaning.py text eol=lf
