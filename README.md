@@ -26,7 +26,7 @@ The diagram is a hardware reference. Its example labels come from an earlier des
 
 ## Dataset
 
-Use [development_scans_clean.csv](data/data_clean/development_scans_clean.csv) with the [split manifest](data/audit/split_manifest.csv) for modeling and [03_final_eda.ipynb](notebooks/03_final_eda.ipynb) for development analysis. The [December 16 split](#december-16-split) is fixed. Loading the original training snapshot alongside the development file would count those 312 scans twice.
+Use the [development-only bundle](docs/research/evaluation-handoff.md) for preprocessing, model selection and [03_final_eda.ipynb](notebooks/03_final_eda.ipynb). The [December 16 split](#december-16-split) is fixed. Loading the original training snapshot alongside the development file would count those 312 scans twice.
 
 ### December 14 training snapshot
 
@@ -62,15 +62,15 @@ Use the four sensor readings and their derivatives as predictors. See the [class
 
 ### Reproduce the cleaned snapshot
 
-Run all cells of [02_clean.ipynb](notebooks/02_clean.ipynb) from the repository root or the notebooks directory with NumPy and pandas 2.0 or later. The notebook reads the December 14 archive only to verify the timestamp, class, sheet ID and color of each corresponding training record. A mismatch stops the export and reports the affected training rows.
+Run all cells of [02_clean.ipynb](notebooks/02_clean.ipynb) from the repository root or the notebooks directory with NumPy and pandas 2.0 or later. The notebook verifies every training record against the original CSV or the December 14 archive. It compares all four frequencies as exact decimals and reports the source rows if any value differs or loses precision during cleaning.
 
-The audit records SHA-256 hashes for both inputs and the clean CSV. It omits the run time so identical inputs reproduce identical files. Each transformation reports how many rows it processed and which rows gained a field or changed a value. All 312 rows receive an audit note. The separate flagged row list identifies the scans requiring review. Keep the note out of model inputs because the outlier check uses class labels.
+The audit records SHA-256 hashes for the merged snapshot, both constituent files and the clean CSV. It omits the run time so identical inputs reproduce identical files. Each transformation reports how many rows it processed and which rows gained a field or changed a value. All 312 rows receive an audit note. The separate flagged row list identifies the scans requiring review. Keep the note out of model inputs because the outlier check uses class labels.
 
 Run `python -m unittest discover -s tests -v` from the repository root with Python 3.11 or later. The tests run the notebook cells against temporary copies.
 
 ### December 16 split
 
-The [December 16 archive](data/data_raw/paper_scans_test.csv) contains **219 scans from 28 new sheets**. Cleaning retained every scan. Eleven records fell outside the descriptive RGB-sum-to-clear interval of 0.85–1.15. The [collection audit](data/audit/test_cleaning_audit_log.json) identifies the source rows. There were no repeated UTC timestamps or repeated class and sensor signatures in the new batch.
+The December 16 archive contains **219 scans from 28 new sheets**. Cleaning retained every scan. The evaluation owner keeps the raw archive and full collection QA audit. Development EDA computes descriptive sensor checks on development readings only.
 
 The 15% target for 531 scans is 79.65 scans. The nearest feasible whole-sheet allocation reserved **80 scans from 11 sheets (15.07%)** for testing. The other 139 new scans from 17 sheets joined the original 312, giving **451 development scans (84.93%)**. The `TEST-` prefix identifies collection origin. Always use the manifest to determine partition membership.
 
@@ -85,20 +85,21 @@ The 15% target for 531 scans is 79.65 scans. The nearest feasible whole-sheet al
 
 Only new sheets were eligible for testing. The split reserved at least two per class, minimized deviation from the overall target, then minimized squared deviations from 15% of each class. Seed 42 resolved equivalent sheet choices. Assignments used class, sheet ID, source and scan counts only. All five validation folds contain all five classes. Folds 1 through 5 contain 94, 90, 89, 89 and 89 scans, respectively.
 
-#### Reproduce the partition and analysis
+#### Reproduce the partition and share the development bundle
 
 Use Python 3.11 or later with NumPy, pandas 2.0 or later, Matplotlib 3.10 or later and a Jupyter kernel. Run commands from the repository root.
 
-1. Run [02_clean.ipynb](notebooks/02_clean.ipynb) to regenerate the training snapshot and both partitions. With the cleaned snapshot in place, `python -m scripts.prepare_split` reproduces the split alone. The archived logger file already exists. The one-time `--archive` option was used after collection stopped.
-2. Run [03_final_eda.ipynb](notebooks/03_final_eda.ipynb) with its default settings to review development signals, audit flags, class balance and partition coverage. Only after recording final evaluation results, set `FINAL_EVALUATION_COMPLETE = True` and rerun to compare test measurements and color coverage.
-3. Run `python -m unittest discover -s tests -v` to verify source-row integrity, whole-sheet assignments and reproducibility.
+1. From the evaluation owner's full checkout, run [02_clean.ipynb](notebooks/02_clean.ipynb) to reproduce the cleaned snapshot and both partitions. With the cleaned snapshot in place, `python -m scripts.prepare_split` reproduces the split alone. The one-time `--archive` option was used after collection stopped.
+2. Run `python -m scripts.development_data --bundle paper-development-2026-12-16.zip` to package the frozen development CSV, sensor-free manifest, notebook, loader and handoff guide. Share that bundle with the modeling team. It contains neither holdout measurement file nor the full collection audit.
+3. Run [03_final_eda.ipynb](notebooks/03_final_eda.ipynb) from the extracted bundle. The notebook verifies the development CSV and manifest before analysis. See the [evaluation handoff](docs/research/evaluation-handoff.md) for custody and the final evaluation procedure.
+4. Run `python -m unittest discover -s tests -v` in the full checkout to verify integrity, reproducibility and the holdout-free workflow.
 
 | Output | Use |
 | --- | --- |
 | `data/data_clean/development_scans_clean.csv` | Training snapshot plus surplus whole sheets. Use this alone for model development. |
 | `data/data_clean/test_scans_clean.csv` | Reserved sheets for the one final evaluation. |
 | `data/audit/split_manifest.csv` | Join by `source_file` and `source_row`. Each development row has one validation fold from 1 to 5. Test folds are blank. |
-| `data/audit/test_cleaning_audit_log.json` | New batch counts, input hashes, normalization and review rows, achieved fractions, sheet coverage and split rules. |
+| `data/audit/test_cleaning_audit_log.json` | Evaluation owner's collection QA record with input hashes, normalization, reviewed rows, counts and rules. |
 
 For each validation fold, train on the other four development folds. The folds balance class counts while keeping each known sheet together. The 250 unknown IDs receive scan-level assignments, so repeated positions may cross folds and inflate validation estimates. Only the reserved sheets support claims about unseen sheets. Use the four channels and their derivatives as predictors. Exclude the manifest, audit fields, sheet IDs, colors and timestamps. Fit all learned preprocessing and augmentation within training folds.
 

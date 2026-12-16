@@ -1,0 +1,100 @@
+"""Check the frozen loader and EDA with the held-out data withheld."""
+
+import contextlib
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+import pandas as pd
+
+from scripts import development_data as release
+
+
+class DevelopmentDataTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for name in release.BUNDLE_FILES:
+            target = self.root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(release.ROOT / name, target)
+
+    def test_bundle_and_default_notebook_without_any_holdout_files(self):
+        bundle = self.root / "development.zip"
+        release.write_bundle(bundle, self.root)
+        extracted = self.root / "unpacked"
+        with ZipFile(bundle) as archive:
+            self.assertEqual(set(archive.namelist()), {path.as_posix() for path in release.BUNDLE_FILES})
+            archive.extractall(extracted)
+
+        notebook = json.loads((extracted / release.EDA_NOTEBOOK).read_bytes())
+        scope = {"display": lambda *args: None}
+        with contextlib.chdir(extracted), contextlib.redirect_stdout(io.StringIO()) as output:
+            with patch("matplotlib.pyplot.show", side_effect=lambda: scope["plt"].close("all")):
+                for cell in notebook["cells"]:
+                    if cell["cell_type"] == "code":
+                        self.assertEqual(cell["outputs"], [])
+                        exec(compile("".join(cell["source"]), cell["id"], "exec"), scope)
+        self.assertEqual(len(scope["dev"]), 451)
+        self.assertFalse(scope["FINAL_EVALUATION_COMPLETE"])
+        self.assertIn("Test measurements remain unopened", output.getvalue())
+
+    def test_bundle_rejects_enabled_final_comparison(self):
+        notebook = self.root / release.EDA_NOTEBOOK
+        content = notebook.read_bytes().replace(b"FINAL_EVALUATION_COMPLETE = False",
+                                                b"FINAL_EVALUATION_COMPLETE = True")
+        notebook.write_bytes(content)
+        with self.assertRaisesRegex(ValueError, "Disable the final comparison"):
+            release.write_bundle(self.root / "development.zip", self.root)
+
+    def test_missing_manifest_fails_instead_of_loading_legacy_snapshot(self):
+        (self.root / release.MANIFEST).unlink()
+        with self.assertRaisesRegex(ValueError, "Missing frozen release file: .*split_manifest"):
+            release.load_development(self.root)
+
+    def test_changed_sensor_or_manifest_bytes_fail_before_loading(self):
+        for path, column, value in ((release.DEVELOPMENT, "red_hz", "1234.5"),
+                                     (release.MANIFEST, "validation_fold", "99")):
+            with self.subTest(path=path):
+                target = self.root / path
+                original = target.read_bytes()
+                frame = pd.read_csv(target, dtype=str, keep_default_na=False)
+                frame.loc[0, column] = value
+                frame.to_csv(target, index=False, lineterminator="\n")
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    release.load_development(self.root)
+                target.write_bytes(original)
+
+    def test_manifest_semantics_rejected_even_with_a_matching_hash(self):
+        path = self.root / release.MANIFEST
+        original = pd.read_csv(path, dtype=str, keep_default_na=False)
+        known_index = original.index[original.sheet_id.ne("") & original.partition.eq("development")][0]
+        test_index = original.index[original.partition.eq("test")][0]
+        original_fold = original.loc[known_index, "validation_fold"]
+        bad = [
+            ({known_index: {"validation_fold": ""}}, "Development folds"),
+            ({known_index: {"validation_fold": "99"}}, "Development folds"),
+            ({known_index: {"validation_fold": str(int(original_fold) % 5 + 1)}}, "known sheet"),
+            ({test_index: {"validation_fold": "1"}}, "test folds"),
+            ({0: {"partition": "test", "validation_fold": ""},
+              test_index: {"partition": "development", "validation_fold": "1"}}, "Invalid test source"),
+            ({0: {"source_row": "2"}}, "exactly once"),
+        ]
+        for changes, reason in bad:
+            with self.subTest(changes=changes):
+                edited = original.copy()
+                for index, fields in changes.items():
+                    for column, value in fields.items():
+                        edited.loc[index, column] = value
+                edited.to_csv(path, index=False, lineterminator="\n")
+                digest = sha256(path.read_bytes()).hexdigest()
+                with patch.dict(release.FROZEN_SHA256, {release.MANIFEST: digest}):
+                    with self.assertRaisesRegex(ValueError, reason):
+                        release.load_development(self.root)

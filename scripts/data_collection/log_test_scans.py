@@ -1,4 +1,4 @@
-"""Collect final test scans from independently purchased sheets."""
+"""Collect scans from new sheets eligible for the independent holdout."""
 
 from log_scans import main
 

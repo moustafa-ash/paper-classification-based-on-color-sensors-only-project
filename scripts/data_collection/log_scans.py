@@ -222,7 +222,7 @@ def main(*, test=False):
                 writer = prepare_csv(output)
                 print(f"{dataset.upper()} | {args.port} | Saving to {csv_path}")
                 if test:
-                    print("Use new physical sheets reserved for final testing.")
+                    print("Use new physical sheets eligible for the independent holdout.")
                 print("Classes: " + ", ".join(PAPER_CLASSES))
                 example_id = "TEST-C01" if test else "C08"
                 print(f"Enter class, sheet ID, color (example: colored craft paper, {example_id}, red).")

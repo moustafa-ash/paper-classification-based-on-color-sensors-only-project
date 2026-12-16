@@ -1,7 +1,6 @@
 """Regression checks for the frozen December 16 collection and split."""
 import csv
 import hashlib
-import json
 import shutil
 import tempfile
 import unittest
@@ -87,8 +86,12 @@ class DecemberSplitTests(unittest.TestCase):
                 shutil.copyfile(DATA / name, output)
             split.prepare(root)
             for name in ("data_clean/development_scans_clean.csv", "data_clean/test_scans_clean.csv",
-                         "audit/split_manifest.csv"):
+                         "audit/split_manifest.csv", "audit/test_cleaning_audit_log.json"):
                 self.assertEqual((root / "data" / name).read_bytes(), (DATA / name).read_bytes(), name)
-            audit = "audit/test_cleaning_audit_log.json"
-            self.assertEqual(json.loads((root / "data" / audit).read_bytes()),
-                             json.loads((DATA / audit).read_bytes()))
+
+            training = root / "data/data_clean/training_scans_clean.csv"
+            changed = training.read_bytes().replace(b"verified_ok", b"stale_note", 1)
+            self.assertNotEqual(changed, training.read_bytes())
+            training.write_bytes(changed)
+            with self.assertRaisesRegex(ValueError, "Training snapshot mismatch"):
+                split.prepare(root)

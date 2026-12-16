@@ -51,13 +51,20 @@
     "reference_file": "data/data_raw/paper_scans_train_2026-12-14.csv",
     "first_expanded_source_row": 251,
     "last_expanded_source_row": 312,
+    "original_file": "data/data_raw/paper_scans.csv",
+    "original_sha256": "a2697efb81b795a1cb6aafd26828865c6718f1abbb16976ae10ff0ea9ea721f0",
     "reference_sha256": "cf47e5cdb6b02371c56e5b6ccf84090e57c882a823bbf344ebc1d6e35b1f41ca",
     "checked_columns": [
       "timestamp",
       "class",
+      "red_hz",
+      "green_hz",
+      "blue_hz",
+      "clear_hz",
       "sheet_id",
       "color"
     ],
+    "matched_original_rows": 250,
     "matched_rows": 62
   },
   "checks": [
@@ -97,7 +104,7 @@
       "source_rows": []
     },
     {
-      "name": "documented_source_metadata_mapping",
+      "name": "documented_constituent_row_mapping",
       "result": "passed",
       "rows_1_250_unknown": true,
       "rows_251_312_recorded": true

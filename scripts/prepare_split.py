@@ -176,12 +176,16 @@ def prepare(root=ROOT, *, archive=False):
     else:
         content = source.read_bytes()
 
-    training = pd.read_csv(clean / "training_scans_clean.csv", keep_default_na=False,
+    training_bytes = (clean / "training_scans_clean.csv").read_bytes()
+    snapshot_bytes = (raw / TRAIN).read_bytes()
+    training = pd.read_csv(io.BytesIO(training_bytes), keep_default_na=False,
                            dtype={"sheet_id": str, "color": str})
-    original = pd.read_csv(raw / TRAIN, keep_default_na=False)
+    original = pd.read_csv(io.BytesIO(snapshot_bytes), keep_default_na=False)
     train_audit = json.loads((audit / "cleaning_audit_log.json").read_text(encoding="utf-8"))
-    digest = hashlib.sha256((raw / TRAIN).read_bytes()).hexdigest()
-    if (digest != train_audit["source_sha256"] or training.source_row.tolist() != list(range(1, 313))
+    digest = hashlib.sha256(snapshot_bytes).hexdigest()
+    if (digest != train_audit["source_sha256"]
+            or hashlib.sha256(training_bytes).hexdigest() != train_audit["clean_sha256"]
+            or training.source_row.tolist() != list(range(1, 313))
             or not training[list(COLUMNS)].equals(original)):
         raise ValueError("Training snapshot mismatch. Verify the raw data and rerun notebook 02.")
 
@@ -206,7 +210,7 @@ def prepare(root=ROOT, *, archive=False):
                         (manifest, audit / "split_manifest.csv")]:
         table.to_csv(path, index=False, lineterminator="\n")
     (audit / "test_cleaning_audit_log.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     return report["split"]
 
 

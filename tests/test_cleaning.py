@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = Path("data/data_raw/training_scans.csv")
+ORIGINAL = Path("data/data_raw/paper_scans.csv")
 BATCH = Path("data/data_raw/paper_scans_train_2026-12-14.csv")
 CSV = Path("data/data_clean/training_scans_clean.csv")
 AUDIT = Path("data/audit/cleaning_audit_log.json")
@@ -22,7 +23,7 @@ class CleaningTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         (self.root / RAW.parent).mkdir(parents=True)
-        for path in (RAW, BATCH):
+        for path in (RAW, ORIGINAL, BATCH):
             shutil.copyfile(ROOT / path, self.root / path)
         with (self.root / RAW).open(newline="", encoding="utf-8") as stream:
             self.rows = list(csv.reader(stream))  # Header at 0, data records at 1–312.
@@ -71,9 +72,25 @@ class CleaningTests(unittest.TestCase):
                 self.assert_rejected()
                 self.rows[1][field] = original
 
+    def test_changed_constituent_frequency_is_rejected(self):
+        for index in (1, 251):
+            with self.subTest(source_row=index):
+                original = self.rows[index][2]
+                self.rows[index][2] = str(float(original) + 1)
+                self.write_rows()
+                with self.assertRaisesRegex(ValueError, rf"training source rows \[{index}\]"):
+                    self.run_cells()
+                self.assertFalse((self.root / CSV).exists())
+                self.rows[index][2] = original
+
     def test_normalized_duplicate_and_text_changes_are_logged(self):
         self.rows[3][0] = " 2026-12-11T20:23:35.994Z "  # Same instant as record 2.
         self.rows[251][7] = " Yellow "
+        with (self.root / ORIGINAL).open(encoding="utf-8", newline="") as stream:
+            original = list(csv.reader(stream))
+        original[3][0] = self.rows[3][0].strip()
+        with (self.root / ORIGINAL).open("w", encoding="utf-8", newline="") as stream:
+            csv.writer(stream).writerows(original)
         self.write_rows()
         self.run_cells()
         log = json.loads((self.root / AUDIT).read_bytes())
