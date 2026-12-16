@@ -1,5 +1,6 @@
 """Use synthetic collection records only in memory or in a temporary project."""
 import csv
+import hashlib
 import io
 import json
 import shutil
@@ -130,6 +131,9 @@ class SplitTests(unittest.TestCase):
                 shutil.copyfile(split.ROOT / "data" / name, dest)
             log = root / "local.csv"
             log.write_bytes(encode(sample()))
+            # Pin this synthetic collection for both archival and replay.
+            digest = hashlib.sha256(log.read_bytes()).hexdigest()
+            self.enterContext(patch.object(split, "FROZEN_BATCH_SHA256", digest))
             with patch.object(split, "TEST_PATH", log), patch.object(split, "collection_session"), \
                     patch.object(split, "sheet_inventory"):
                 report = split.prepare(root, archive=True)

@@ -15,6 +15,7 @@
 /data/audit/cleaning_audit_log.json text eol=lf
 /notebooks/02_clean.ipynb text eol=lf
 /tests/test_cleaning.py text eol=lf
+/notebooks/01_initial_eda.ipynb -text whitespace=cr-at-eol
 /notebooks/03_final_eda.ipynb text eol=lf
 /data/data_clean/*_scans_clean.csv text eol=lf
 /data/audit/split_manifest.csv text eol=lf

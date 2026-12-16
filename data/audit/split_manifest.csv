@@ -1,0 +1,532 @@
+source_file,source_row,class,sheet_id,partition,validation_fold
+training_scans.csv,1,glossy paper,,development,4
+training_scans.csv,2,glossy paper,,development,3
+training_scans.csv,3,glossy paper,,development,3
+training_scans.csv,4,black matte paper,,development,1
+training_scans.csv,5,black matte paper,,development,4
+training_scans.csv,6,black matte paper,,development,5
+training_scans.csv,7,black matte paper,,development,5
+training_scans.csv,8,black matte paper,,development,5
+training_scans.csv,9,black matte paper,,development,2
+training_scans.csv,10,black matte paper,,development,2
+training_scans.csv,11,black matte paper,,development,5
+training_scans.csv,12,black matte paper,,development,5
+training_scans.csv,13,black matte paper,,development,1
+training_scans.csv,14,black matte paper,,development,2
+training_scans.csv,15,black matte paper,,development,2
+training_scans.csv,16,black matte paper,,development,3
+training_scans.csv,17,black matte paper,,development,5
+training_scans.csv,18,black matte paper,,development,4
+training_scans.csv,19,black matte paper,,development,3
+training_scans.csv,20,black matte paper,,development,5
+training_scans.csv,21,black matte paper,,development,4
+training_scans.csv,22,black matte paper,,development,3
+training_scans.csv,23,black matte paper,,development,2
+training_scans.csv,24,black matte paper,,development,3
+training_scans.csv,25,black matte paper,,development,4
+training_scans.csv,26,black matte paper,,development,4
+training_scans.csv,27,black matte paper,,development,4
+training_scans.csv,28,glossy paper,,development,5
+training_scans.csv,29,glossy paper,,development,3
+training_scans.csv,30,white printing paper,,development,5
+training_scans.csv,31,white printing paper,,development,3
+training_scans.csv,32,white printing paper,,development,3
+training_scans.csv,33,white printing paper,,development,2
+training_scans.csv,34,white printing paper,,development,2
+training_scans.csv,35,white printing paper,,development,5
+training_scans.csv,36,white printing paper,,development,3
+training_scans.csv,37,white printing paper,,development,5
+training_scans.csv,38,white printing paper,,development,3
+training_scans.csv,39,white printing paper,,development,3
+training_scans.csv,40,white printing paper,,development,3
+training_scans.csv,41,white printing paper,,development,2
+training_scans.csv,42,white printing paper,,development,1
+training_scans.csv,43,colored craft paper,,development,3
+training_scans.csv,44,colored craft paper,,development,3
+training_scans.csv,45,colored craft paper,,development,2
+training_scans.csv,46,colored craft paper,,development,3
+training_scans.csv,47,colored craft paper,,development,5
+training_scans.csv,48,colored craft paper,,development,3
+training_scans.csv,49,colored craft paper,,development,3
+training_scans.csv,50,colored craft paper,,development,4
+training_scans.csv,51,colored craft paper,,development,1
+training_scans.csv,52,cardboard,,development,4
+training_scans.csv,53,cardboard,,development,2
+training_scans.csv,54,cardboard,,development,4
+training_scans.csv,55,cardboard,,development,2
+training_scans.csv,56,cardboard,,development,5
+training_scans.csv,57,cardboard,,development,1
+training_scans.csv,58,cardboard,,development,3
+training_scans.csv,59,cardboard,,development,5
+training_scans.csv,60,cardboard,,development,4
+training_scans.csv,61,cardboard,,development,4
+training_scans.csv,62,cardboard,,development,2
+training_scans.csv,63,cardboard,,development,5
+training_scans.csv,64,cardboard,,development,2
+training_scans.csv,65,cardboard,,development,4
+training_scans.csv,66,cardboard,,development,4
+training_scans.csv,67,cardboard,,development,3
+training_scans.csv,68,cardboard,,development,5
+training_scans.csv,69,cardboard,,development,3
+training_scans.csv,70,cardboard,,development,3
+training_scans.csv,71,cardboard,,development,4
+training_scans.csv,72,cardboard,,development,1
+training_scans.csv,73,cardboard,,development,4
+training_scans.csv,74,cardboard,,development,4
+training_scans.csv,75,cardboard,,development,4
+training_scans.csv,76,cardboard,,development,5
+training_scans.csv,77,cardboard,,development,4
+training_scans.csv,78,cardboard,,development,5
+training_scans.csv,79,cardboard,,development,1
+training_scans.csv,80,cardboard,,development,3
+training_scans.csv,81,cardboard,,development,5
+training_scans.csv,82,cardboard,,development,5
+training_scans.csv,83,cardboard,,development,3
+training_scans.csv,84,cardboard,,development,5
+training_scans.csv,85,glossy paper,,development,4
+training_scans.csv,86,glossy paper,,development,3
+training_scans.csv,87,glossy paper,,development,3
+training_scans.csv,88,glossy paper,,development,4
+training_scans.csv,89,glossy paper,,development,3
+training_scans.csv,90,glossy paper,,development,4
+training_scans.csv,91,glossy paper,,development,4
+training_scans.csv,92,glossy paper,,development,5
+training_scans.csv,93,glossy paper,,development,1
+training_scans.csv,94,glossy paper,,development,5
+training_scans.csv,95,glossy paper,,development,5
+training_scans.csv,96,glossy paper,,development,5
+training_scans.csv,97,glossy paper,,development,5
+training_scans.csv,98,glossy paper,,development,5
+training_scans.csv,99,glossy paper,,development,4
+training_scans.csv,100,glossy paper,,development,4
+training_scans.csv,101,glossy paper,,development,3
+training_scans.csv,102,glossy paper,,development,3
+training_scans.csv,103,glossy paper,,development,5
+training_scans.csv,104,glossy paper,,development,5
+training_scans.csv,105,glossy paper,,development,3
+training_scans.csv,106,glossy paper,,development,4
+training_scans.csv,107,glossy paper,,development,3
+training_scans.csv,108,glossy paper,,development,5
+training_scans.csv,109,glossy paper,,development,4
+training_scans.csv,110,glossy paper,,development,4
+training_scans.csv,111,glossy paper,,development,2
+training_scans.csv,112,colored craft paper,,development,3
+training_scans.csv,113,colored craft paper,,development,2
+training_scans.csv,114,colored craft paper,,development,3
+training_scans.csv,115,colored craft paper,,development,5
+training_scans.csv,116,colored craft paper,,development,5
+training_scans.csv,117,colored craft paper,,development,3
+training_scans.csv,118,colored craft paper,,development,4
+training_scans.csv,119,colored craft paper,,development,1
+training_scans.csv,120,colored craft paper,,development,5
+training_scans.csv,121,colored craft paper,,development,4
+training_scans.csv,122,colored craft paper,,development,5
+training_scans.csv,123,colored craft paper,,development,1
+training_scans.csv,124,colored craft paper,,development,4
+training_scans.csv,125,colored craft paper,,development,3
+training_scans.csv,126,colored craft paper,,development,4
+training_scans.csv,127,colored craft paper,,development,5
+training_scans.csv,128,colored craft paper,,development,2
+training_scans.csv,129,colored craft paper,,development,1
+training_scans.csv,130,colored craft paper,,development,2
+training_scans.csv,131,colored craft paper,,development,4
+training_scans.csv,132,colored craft paper,,development,2
+training_scans.csv,133,colored craft paper,,development,4
+training_scans.csv,134,colored craft paper,,development,2
+training_scans.csv,135,colored craft paper,,development,2
+training_scans.csv,136,colored craft paper,,development,1
+training_scans.csv,137,colored craft paper,,development,5
+training_scans.csv,138,colored craft paper,,development,3
+training_scans.csv,139,colored craft paper,,development,4
+training_scans.csv,140,colored craft paper,,development,1
+training_scans.csv,141,colored craft paper,,development,1
+training_scans.csv,142,colored craft paper,,development,4
+training_scans.csv,143,colored craft paper,,development,2
+training_scans.csv,144,colored craft paper,,development,5
+training_scans.csv,145,colored craft paper,,development,2
+training_scans.csv,146,colored craft paper,,development,1
+training_scans.csv,147,colored craft paper,,development,4
+training_scans.csv,148,colored craft paper,,development,5
+training_scans.csv,149,colored craft paper,,development,1
+training_scans.csv,150,colored craft paper,,development,1
+training_scans.csv,151,colored craft paper,,development,2
+training_scans.csv,152,colored craft paper,,development,3
+training_scans.csv,153,colored craft paper,,development,2
+training_scans.csv,154,colored craft paper,,development,5
+training_scans.csv,155,white printing paper,,development,4
+training_scans.csv,156,white printing paper,,development,3
+training_scans.csv,157,white printing paper,,development,1
+training_scans.csv,158,white printing paper,,development,2
+training_scans.csv,159,white printing paper,,development,2
+training_scans.csv,160,white printing paper,,development,2
+training_scans.csv,161,white printing paper,,development,2
+training_scans.csv,162,white printing paper,,development,4
+training_scans.csv,163,white printing paper,,development,5
+training_scans.csv,164,white printing paper,,development,5
+training_scans.csv,165,white printing paper,,development,4
+training_scans.csv,166,white printing paper,,development,4
+training_scans.csv,167,white printing paper,,development,1
+training_scans.csv,168,white printing paper,,development,4
+training_scans.csv,169,white printing paper,,development,4
+training_scans.csv,170,white printing paper,,development,4
+training_scans.csv,171,white printing paper,,development,4
+training_scans.csv,172,white printing paper,,development,3
+training_scans.csv,173,white printing paper,,development,5
+training_scans.csv,174,white printing paper,,development,4
+training_scans.csv,175,white printing paper,,development,5
+training_scans.csv,176,white printing paper,,development,4
+training_scans.csv,177,white printing paper,,development,4
+training_scans.csv,178,white printing paper,,development,3
+training_scans.csv,179,white printing paper,,development,2
+training_scans.csv,180,white printing paper,,development,3
+training_scans.csv,181,white printing paper,,development,3
+training_scans.csv,182,white printing paper,,development,2
+training_scans.csv,183,white printing paper,,development,1
+training_scans.csv,184,white printing paper,,development,1
+training_scans.csv,185,white printing paper,,development,2
+training_scans.csv,186,white printing paper,,development,4
+training_scans.csv,187,white printing paper,,development,1
+training_scans.csv,188,white printing paper,,development,5
+training_scans.csv,189,black matte paper,,development,4
+training_scans.csv,190,black matte paper,,development,3
+training_scans.csv,191,black matte paper,,development,3
+training_scans.csv,192,black matte paper,,development,3
+training_scans.csv,193,black matte paper,,development,2
+training_scans.csv,194,black matte paper,,development,2
+training_scans.csv,195,black matte paper,,development,2
+training_scans.csv,196,black matte paper,,development,3
+training_scans.csv,197,black matte paper,,development,5
+training_scans.csv,198,black matte paper,,development,2
+training_scans.csv,199,black matte paper,,development,4
+training_scans.csv,200,black matte paper,,development,1
+training_scans.csv,201,black matte paper,,development,5
+training_scans.csv,202,black matte paper,,development,2
+training_scans.csv,203,black matte paper,,development,3
+training_scans.csv,204,black matte paper,,development,2
+training_scans.csv,205,black matte paper,,development,4
+training_scans.csv,206,black matte paper,,development,4
+training_scans.csv,207,black matte paper,,development,4
+training_scans.csv,208,black matte paper,,development,5
+training_scans.csv,209,black matte paper,,development,5
+training_scans.csv,210,black matte paper,,development,4
+training_scans.csv,211,black matte paper,,development,3
+training_scans.csv,212,black matte paper,,development,3
+training_scans.csv,213,black matte paper,,development,5
+training_scans.csv,214,cardboard,,development,3
+training_scans.csv,215,cardboard,,development,4
+training_scans.csv,216,cardboard,,development,1
+training_scans.csv,217,cardboard,,development,3
+training_scans.csv,218,cardboard,,development,4
+training_scans.csv,219,cardboard,,development,1
+training_scans.csv,220,cardboard,,development,5
+training_scans.csv,221,cardboard,,development,4
+training_scans.csv,222,cardboard,,development,1
+training_scans.csv,223,cardboard,,development,2
+training_scans.csv,224,cardboard,,development,5
+training_scans.csv,225,cardboard,,development,5
+training_scans.csv,226,cardboard,,development,5
+training_scans.csv,227,cardboard,,development,5
+training_scans.csv,228,cardboard,,development,3
+training_scans.csv,229,cardboard,,development,3
+training_scans.csv,230,cardboard,,development,3
+training_scans.csv,231,cardboard,,development,1
+training_scans.csv,232,cardboard,,development,5
+training_scans.csv,233,cardboard,,development,3
+training_scans.csv,234,cardboard,,development,1
+training_scans.csv,235,cardboard,,development,2
+training_scans.csv,236,cardboard,,development,3
+training_scans.csv,237,cardboard,,development,1
+training_scans.csv,238,cardboard,,development,3
+training_scans.csv,239,cardboard,,development,2
+training_scans.csv,240,cardboard,,development,4
+training_scans.csv,241,cardboard,,development,2
+training_scans.csv,242,cardboard,,development,3
+training_scans.csv,243,cardboard,,development,3
+training_scans.csv,244,cardboard,,development,2
+training_scans.csv,245,cardboard,,development,4
+training_scans.csv,246,cardboard,,development,5
+training_scans.csv,247,cardboard,,development,4
+training_scans.csv,248,cardboard,,development,3
+training_scans.csv,249,cardboard,,development,2
+training_scans.csv,250,cardboard,,development,5
+training_scans.csv,251,colored craft paper,C01,development,3
+training_scans.csv,252,colored craft paper,C01,development,3
+training_scans.csv,253,colored craft paper,C01,development,3
+training_scans.csv,254,colored craft paper,C01,development,3
+training_scans.csv,255,colored craft paper,C01,development,3
+training_scans.csv,256,colored craft paper,C01,development,3
+training_scans.csv,257,colored craft paper,C02,development,2
+training_scans.csv,258,colored craft paper,C02,development,2
+training_scans.csv,259,colored craft paper,C02,development,2
+training_scans.csv,260,colored craft paper,C02,development,2
+training_scans.csv,261,colored craft paper,C02,development,2
+training_scans.csv,262,colored craft paper,C02,development,2
+training_scans.csv,263,colored craft paper,C03,development,4
+training_scans.csv,264,colored craft paper,C03,development,4
+training_scans.csv,265,colored craft paper,C03,development,4
+training_scans.csv,266,colored craft paper,C03,development,4
+training_scans.csv,267,colored craft paper,C03,development,4
+training_scans.csv,268,colored craft paper,C03,development,4
+training_scans.csv,269,colored craft paper,C03,development,4
+training_scans.csv,270,colored craft paper,C03,development,4
+training_scans.csv,271,colored craft paper,C04,development,5
+training_scans.csv,272,colored craft paper,C04,development,5
+training_scans.csv,273,colored craft paper,C04,development,5
+training_scans.csv,274,colored craft paper,C04,development,5
+training_scans.csv,275,colored craft paper,C04,development,5
+training_scans.csv,276,colored craft paper,C04,development,5
+training_scans.csv,277,colored craft paper,C04,development,5
+training_scans.csv,278,colored craft paper,C04,development,5
+training_scans.csv,279,colored craft paper,C05,development,2
+training_scans.csv,280,colored craft paper,C05,development,2
+training_scans.csv,281,colored craft paper,C05,development,2
+training_scans.csv,282,colored craft paper,C05,development,2
+training_scans.csv,283,colored craft paper,C05,development,2
+training_scans.csv,284,colored craft paper,C05,development,2
+training_scans.csv,285,colored craft paper,C05,development,2
+training_scans.csv,286,colored craft paper,C05,development,2
+training_scans.csv,287,colored craft paper,C05,development,2
+training_scans.csv,288,colored craft paper,C06,development,1
+training_scans.csv,289,colored craft paper,C06,development,1
+training_scans.csv,290,colored craft paper,C06,development,1
+training_scans.csv,291,colored craft paper,C06,development,1
+training_scans.csv,292,colored craft paper,C06,development,1
+training_scans.csv,293,colored craft paper,C06,development,1
+training_scans.csv,294,colored craft paper,C06,development,1
+training_scans.csv,295,colored craft paper,C06,development,1
+training_scans.csv,296,colored craft paper,C07,development,5
+training_scans.csv,297,colored craft paper,C07,development,5
+training_scans.csv,298,colored craft paper,C07,development,5
+training_scans.csv,299,colored craft paper,C07,development,5
+training_scans.csv,300,colored craft paper,C07,development,5
+training_scans.csv,301,colored craft paper,C07,development,5
+training_scans.csv,302,colored craft paper,C07,development,5
+training_scans.csv,303,colored craft paper,C07,development,5
+training_scans.csv,304,cardboard,CB01,development,1
+training_scans.csv,305,cardboard,CB01,development,1
+training_scans.csv,306,cardboard,CB01,development,1
+training_scans.csv,307,cardboard,CB01,development,1
+training_scans.csv,308,cardboard,CB01,development,1
+training_scans.csv,309,cardboard,CB01,development,1
+training_scans.csv,310,cardboard,CB01,development,1
+training_scans.csv,311,cardboard,CB01,development,1
+training_scans.csv,312,cardboard,CB01,development,1
+paper_scans_test.csv,1,glossy paper,TEST-G01,test,
+paper_scans_test.csv,2,glossy paper,TEST-G01,test,
+paper_scans_test.csv,3,glossy paper,TEST-G01,test,
+paper_scans_test.csv,4,glossy paper,TEST-G01,test,
+paper_scans_test.csv,5,glossy paper,TEST-G01,test,
+paper_scans_test.csv,6,glossy paper,TEST-G01,test,
+paper_scans_test.csv,7,glossy paper,TEST-G01,test,
+paper_scans_test.csv,8,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,9,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,10,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,11,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,12,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,13,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,14,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,15,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,16,glossy paper,TEST-G02,development,2
+paper_scans_test.csv,17,glossy paper,TEST-G03,test,
+paper_scans_test.csv,18,glossy paper,TEST-G03,test,
+paper_scans_test.csv,19,glossy paper,TEST-G03,test,
+paper_scans_test.csv,20,glossy paper,TEST-G03,test,
+paper_scans_test.csv,21,glossy paper,TEST-G03,test,
+paper_scans_test.csv,22,glossy paper,TEST-G03,test,
+paper_scans_test.csv,23,glossy paper,TEST-G03,test,
+paper_scans_test.csv,24,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,25,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,26,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,27,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,28,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,29,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,30,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,31,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,32,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,33,glossy paper,TEST-G04,development,1
+paper_scans_test.csv,34,black matte paper,TEST-BM01,test,
+paper_scans_test.csv,35,black matte paper,TEST-BM01,test,
+paper_scans_test.csv,36,black matte paper,TEST-BM01,test,
+paper_scans_test.csv,37,black matte paper,TEST-BM01,test,
+paper_scans_test.csv,38,black matte paper,TEST-BM01,test,
+paper_scans_test.csv,39,black matte paper,TEST-BM01,test,
+paper_scans_test.csv,40,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,41,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,42,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,43,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,44,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,45,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,46,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,47,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,48,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,49,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,50,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,51,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,52,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,53,black matte paper,TEST-BM02,development,1
+paper_scans_test.csv,54,black matte paper,TEST-BM03,development,5
+paper_scans_test.csv,55,black matte paper,TEST-BM03,development,5
+paper_scans_test.csv,56,black matte paper,TEST-BM03,development,5
+paper_scans_test.csv,57,black matte paper,TEST-BM03,development,5
+paper_scans_test.csv,58,black matte paper,TEST-BM04,development,4
+paper_scans_test.csv,59,black matte paper,TEST-BM04,development,4
+paper_scans_test.csv,60,black matte paper,TEST-BM04,development,4
+paper_scans_test.csv,61,black matte paper,TEST-BM04,development,4
+paper_scans_test.csv,62,black matte paper,TEST-BM05,test,
+paper_scans_test.csv,63,black matte paper,TEST-BM05,test,
+paper_scans_test.csv,64,black matte paper,TEST-BM05,test,
+paper_scans_test.csv,65,black matte paper,TEST-BM05,test,
+paper_scans_test.csv,66,black matte paper,TEST-BM05,test,
+paper_scans_test.csv,67,black matte paper,TEST-BM05,test,
+paper_scans_test.csv,68,black matte paper,TEST-BM06,development,2
+paper_scans_test.csv,69,black matte paper,TEST-BM06,development,2
+paper_scans_test.csv,70,black matte paper,TEST-BM06,development,2
+paper_scans_test.csv,71,black matte paper,TEST-BM06,development,2
+paper_scans_test.csv,72,black matte paper,TEST-BM06,development,2
+paper_scans_test.csv,73,black matte paper,TEST-BM07,development,3
+paper_scans_test.csv,74,black matte paper,TEST-BM07,development,3
+paper_scans_test.csv,75,black matte paper,TEST-BM07,development,3
+paper_scans_test.csv,76,black matte paper,TEST-BM07,development,3
+paper_scans_test.csv,77,black matte paper,TEST-BM07,development,3
+paper_scans_test.csv,78,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,79,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,80,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,81,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,82,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,83,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,84,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,85,cardboard,TEST-CB01,development,2
+paper_scans_test.csv,86,cardboard,TEST-CB02,test,
+paper_scans_test.csv,87,cardboard,TEST-CB02,test,
+paper_scans_test.csv,88,cardboard,TEST-CB02,test,
+paper_scans_test.csv,89,cardboard,TEST-CB03,test,
+paper_scans_test.csv,90,cardboard,TEST-CB03,test,
+paper_scans_test.csv,91,cardboard,TEST-CB03,test,
+paper_scans_test.csv,92,cardboard,TEST-CB03,test,
+paper_scans_test.csv,93,cardboard,TEST-CB03,test,
+paper_scans_test.csv,94,cardboard,TEST-CB03,test,
+paper_scans_test.csv,95,cardboard,TEST-CB03,test,
+paper_scans_test.csv,96,cardboard,TEST-CB03,test,
+paper_scans_test.csv,97,cardboard,TEST-CB03,test,
+paper_scans_test.csv,98,cardboard,TEST-CB03,test,
+paper_scans_test.csv,99,cardboard,TEST-CB03,test,
+paper_scans_test.csv,100,cardboard,TEST-CB03,test,
+paper_scans_test.csv,101,cardboard,TEST-CB03,test,
+paper_scans_test.csv,102,cardboard,TEST-CB03,test,
+paper_scans_test.csv,103,white printing paper,TEST-W01,test,
+paper_scans_test.csv,104,white printing paper,TEST-W01,test,
+paper_scans_test.csv,105,white printing paper,TEST-W01,test,
+paper_scans_test.csv,106,white printing paper,TEST-W01,test,
+paper_scans_test.csv,107,white printing paper,TEST-W01,test,
+paper_scans_test.csv,108,white printing paper,TEST-W01,test,
+paper_scans_test.csv,109,white printing paper,TEST-W01,test,
+paper_scans_test.csv,110,white printing paper,TEST-W01,test,
+paper_scans_test.csv,111,white printing paper,TEST-W02,development,5
+paper_scans_test.csv,112,white printing paper,TEST-W02,development,5
+paper_scans_test.csv,113,white printing paper,TEST-W02,development,5
+paper_scans_test.csv,114,white printing paper,TEST-W02,development,5
+paper_scans_test.csv,115,white printing paper,TEST-W02,development,5
+paper_scans_test.csv,116,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,117,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,118,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,119,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,120,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,121,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,122,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,123,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,124,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,125,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,126,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,127,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,128,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,129,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,130,white printing paper,TEST-W03,development,1
+paper_scans_test.csv,131,white printing paper,TEST-W04,development,5
+paper_scans_test.csv,132,white printing paper,TEST-W04,development,5
+paper_scans_test.csv,133,white printing paper,TEST-W04,development,5
+paper_scans_test.csv,134,white printing paper,TEST-W04,development,5
+paper_scans_test.csv,135,white printing paper,TEST-W04,development,5
+paper_scans_test.csv,136,white printing paper,TEST-W04,development,5
+paper_scans_test.csv,137,white printing paper,TEST-W04,development,5
+paper_scans_test.csv,138,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,139,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,140,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,141,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,142,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,143,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,144,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,145,white printing paper,TEST-W05,development,4
+paper_scans_test.csv,146,white printing paper,TEST-W06,test,
+paper_scans_test.csv,147,white printing paper,TEST-W06,test,
+paper_scans_test.csv,148,white printing paper,TEST-W06,test,
+paper_scans_test.csv,149,white printing paper,TEST-W06,test,
+paper_scans_test.csv,150,white printing paper,TEST-W06,test,
+paper_scans_test.csv,151,white printing paper,TEST-W06,test,
+paper_scans_test.csv,152,white printing paper,TEST-W06,test,
+paper_scans_test.csv,153,white printing paper,TEST-W06,test,
+paper_scans_test.csv,154,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,155,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,156,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,157,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,158,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,159,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,160,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,161,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,162,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,163,white printing paper,TEST-W07,development,2
+paper_scans_test.csv,164,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,165,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,166,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,167,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,168,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,169,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,170,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,171,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,172,white printing paper,TEST-W08,development,3
+paper_scans_test.csv,173,colored craft paper,TEST-C01,test,
+paper_scans_test.csv,174,colored craft paper,TEST-C01,test,
+paper_scans_test.csv,175,colored craft paper,TEST-C01,test,
+paper_scans_test.csv,176,colored craft paper,TEST-C01,test,
+paper_scans_test.csv,177,colored craft paper,TEST-C01,test,
+paper_scans_test.csv,178,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,179,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,180,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,181,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,182,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,183,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,184,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,185,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,186,colored craft paper,TEST-C02,development,3
+paper_scans_test.csv,187,colored craft paper,TEST-C03,test,
+paper_scans_test.csv,188,colored craft paper,TEST-C03,test,
+paper_scans_test.csv,189,colored craft paper,TEST-C03,test,
+paper_scans_test.csv,190,colored craft paper,TEST-C03,test,
+paper_scans_test.csv,191,colored craft paper,TEST-C03,test,
+paper_scans_test.csv,192,colored craft paper,TEST-C03,test,
+paper_scans_test.csv,193,colored craft paper,TEST-C03,test,
+paper_scans_test.csv,194,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,195,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,196,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,197,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,198,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,199,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,200,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,201,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,202,colored craft paper,TEST-C04,test,
+paper_scans_test.csv,203,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,204,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,205,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,206,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,207,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,208,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,209,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,210,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,211,colored craft paper,TEST-C05,development,1
+paper_scans_test.csv,212,colored craft paper,TEST-C06,development,4
+paper_scans_test.csv,213,colored craft paper,TEST-C06,development,4
+paper_scans_test.csv,214,colored craft paper,TEST-C06,development,4
+paper_scans_test.csv,215,colored craft paper,TEST-C06,development,4
+paper_scans_test.csv,216,colored craft paper,TEST-C06,development,4
+paper_scans_test.csv,217,colored craft paper,TEST-C06,development,4
+paper_scans_test.csv,218,colored craft paper,TEST-C06,development,4
+paper_scans_test.csv,219,colored craft paper,TEST-C06,development,4

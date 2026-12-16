@@ -222,10 +222,11 @@ def main(*, test=False):
                 writer = prepare_csv(output)
                 print(f"{dataset.upper()} | {args.port} | Saving to {csv_path}")
                 if test:
-                    print("Use new physical sheets reserved for final testing.")
+                    print("Use new physical sheets eligible for the independent holdout.")
                 print("Classes: " + ", ".join(PAPER_CLASSES))
-                example_id = "TEST-C01" if test else "C08"
-                print(f"Enter class, sheet ID, color (example: colored craft paper, {example_id}, red).")
+                print("Enter class, sheet ID, color (example: colored craft paper, <unused ID>, red).")
+                print("For a new sheet, choose an unused ID without spaces across both datasets.")
+                print("Reuse that ID for every spot and color on the same sheet.")
                 print("Wait for Ready. Press SCAN for each spot. Enter a new line for each new sheet or color.")
                 print("Press Ctrl+C to stop.")
                 labels = SimpleQueue()

@@ -1,0 +1,81 @@
+source_row,timestamp,class,red_hz,green_hz,blue_hz,clear_hz,sheet_id,color,audit_note,source_file
+1,2026-12-16T16:21:01.351+02:00,glossy paper,2403.8,2487.6,2824.9,7575.8,TEST-G01,white,verified_ok,paper_scans_test.csv
+2,2026-12-16T16:21:05.046+02:00,glossy paper,2427.2,2517.6,2837.7,7575.8,TEST-G01,white,verified_ok,paper_scans_test.csv
+3,2026-12-16T16:21:07.495+02:00,glossy paper,2857.1,2944.6,3333.3,8928.6,TEST-G01,white,verified_ok,paper_scans_test.csv
+4,2026-12-16T16:21:12.257+02:00,glossy paper,2374.2,2410.8,2673.8,7042.3,TEST-G01,white,verified_ok,paper_scans_test.csv
+5,2026-12-16T16:21:14.948+02:00,glossy paper,2662.4,2774.7,3144.7,8474.6,TEST-G01,white,verified_ok,paper_scans_test.csv
+6,2026-12-16T16:21:22.027+02:00,glossy paper,2100.8,2183.4,2467.9,6596.3,TEST-G01,white,verified_ok,paper_scans_test.csv
+7,2026-12-16T16:21:34.730+02:00,glossy paper,2073.0,2332.1,2780.9,7575.8,TEST-G01,white,verified_ok,paper_scans_test.csv
+17,2026-12-16T16:23:24.838+02:00,glossy paper,1893.9,1990.4,2232.1,5995.2,TEST-G03,white,verified_ok,paper_scans_test.csv
+18,2026-12-16T16:23:26.552+02:00,glossy paper,1893.9,1959.2,2212.4,5952.4,TEST-G03,white,verified_ok,paper_scans_test.csv
+19,2026-12-16T16:23:28.207+02:00,glossy paper,2325.6,2394.6,2717.4,7352.9,TEST-G03,white,verified_ok,paper_scans_test.csv
+20,2026-12-16T16:23:30.040+02:00,glossy paper,1368.4,1350.6,1524.4,4273.5,TEST-G03,white,verified_ok,paper_scans_test.csv
+21,2026-12-16T16:23:31.265+02:00,glossy paper,1761.8,1822.2,2067.8,5618.0,TEST-G03,white,verified_ok,paper_scans_test.csv
+22,2026-12-16T16:23:34.529+02:00,glossy paper,1754.4,1819.5,2049.2,5518.8,TEST-G03,white,verified_ok,paper_scans_test.csv
+23,2026-12-16T16:23:36.087+02:00,glossy paper,1760.6,1823.5,2050.9,5518.8,TEST-G03,white,verified_ok,paper_scans_test.csv
+34,2026-12-16T16:26:56.971+02:00,black matte paper,210.3,205.8,223.9,642.8,TEST-BM01,black,verified_ok,paper_scans_test.csv
+35,2026-12-16T16:27:00.251+02:00,black matte paper,273.0,174.0,197.9,433.0,TEST-BM01,black,physics_ratio_review,paper_scans_test.csv
+36,2026-12-16T16:27:02.599+02:00,black matte paper,187.7,181.6,194.0,538.0,TEST-BM01,black,verified_ok,paper_scans_test.csv
+37,2026-12-16T16:27:04.159+02:00,black matte paper,190.1,185.6,200.2,558.2,TEST-BM01,black,verified_ok,paper_scans_test.csv
+38,2026-12-16T16:27:05.806+02:00,black matte paper,156.7,156.6,172.4,477.3,TEST-BM01,black,verified_ok,paper_scans_test.csv
+39,2026-12-16T16:27:08.876+02:00,black matte paper,169.0,168.8,184.9,520.0,TEST-BM01,black,verified_ok,paper_scans_test.csv
+62,2026-12-16T16:29:54.591+02:00,black matte paper,102.3,97.7,115.6,258.7,TEST-BM05,black,physics_ratio_review,paper_scans_test.csv
+63,2026-12-16T16:29:55.897+02:00,black matte paper,357.8,387.7,441.7,1190.5,TEST-BM05,black,verified_ok,paper_scans_test.csv
+64,2026-12-16T16:29:56.966+02:00,black matte paper,347.9,376.5,422.4,1095.1,TEST-BM05,black,verified_ok,paper_scans_test.csv
+65,2026-12-16T16:30:01.395+02:00,black matte paper,205.5,221.0,220.4,558.0,TEST-BM05,black,physics_ratio_review,paper_scans_test.csv
+66,2026-12-16T16:30:04.115+02:00,black matte paper,108.8,120.2,136.7,359.2,TEST-BM05,black,verified_ok,paper_scans_test.csv
+67,2026-12-16T16:30:09.486+02:00,black matte paper,342.0,376.6,418.9,1115.6,TEST-BM05,black,verified_ok,paper_scans_test.csv
+86,2026-12-16T16:35:25.720+02:00,cardboard,1467.1,1000.0,857.6,3225.8,TEST-CB02,brown,verified_ok,paper_scans_test.csv
+87,2026-12-16T16:35:28.717+02:00,cardboard,971.6,669.0,587.1,2164.5,TEST-CB02,brown,verified_ok,paper_scans_test.csv
+88,2026-12-16T16:35:31.428+02:00,cardboard,1718.2,1106.2,931.4,3649.6,TEST-CB02,brown,verified_ok,paper_scans_test.csv
+89,2026-12-16T16:35:53.323+02:00,cardboard,1672.2,1113.6,943.4,3597.1,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+90,2026-12-16T16:35:58.581+02:00,cardboard,856.8,598.9,527.8,1893.9,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+91,2026-12-16T16:36:00.979+02:00,cardboard,960.8,661.6,579.0,2090.3,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+92,2026-12-16T16:36:06.688+02:00,cardboard,615.9,454.0,410.2,1430.2,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+93,2026-12-16T16:36:10.875+02:00,cardboard,927.0,638.4,543.0,1905.5,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+94,2026-12-16T16:36:12.509+02:00,cardboard,863.0,608.9,476.1,1670.0,TEST-CB03,brown,physics_ratio_review,paper_scans_test.csv
+95,2026-12-16T16:36:15.452+02:00,cardboard,874.1,602.3,527.8,1911.3,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+96,2026-12-16T16:36:20.949+02:00,cardboard,872.9,619.0,517.4,1783.2,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+97,2026-12-16T16:36:22.168+02:00,cardboard,747.4,537.2,481.5,1694.9,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+98,2026-12-16T16:36:26.309+02:00,cardboard,913.7,645.3,570.9,2049.2,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+99,2026-12-16T16:36:29.974+02:00,cardboard,1567.4,1058.9,904.5,3415.3,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+100,2026-12-16T16:36:44.833+02:00,cardboard,813.3,567.7,504.6,1816.9,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+101,2026-12-16T16:36:47.425+02:00,cardboard,875.7,602.1,528.5,1930.5,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+102,2026-12-16T16:36:49.267+02:00,cardboard,993.6,683.1,592.4,2164.5,TEST-CB03,brown,verified_ok,paper_scans_test.csv
+103,2026-12-16T16:38:02.368+02:00,white printing paper,3306.9,3448.3,3846.2,10548.5,TEST-W01,white,verified_ok,paper_scans_test.csv
+104,2026-12-16T16:38:03.119+02:00,white printing paper,3094.1,3184.7,3516.2,9615.4,TEST-W01,white,verified_ok,paper_scans_test.csv
+105,2026-12-16T16:38:04.017+02:00,white printing paper,3097.9,3201.0,3496.5,9803.9,TEST-W01,white,verified_ok,paper_scans_test.csv
+106,2026-12-16T16:38:05.007+02:00,white printing paper,2252.3,2250.2,2522.7,6944.4,TEST-W01,white,verified_ok,paper_scans_test.csv
+107,2026-12-16T16:38:07.248+02:00,white printing paper,2256.3,2179.6,2202.6,5733.9,TEST-W01,white,physics_ratio_review,paper_scans_test.csv
+108,2026-12-16T16:38:08.715+02:00,white printing paper,1603.6,1668.9,1861.5,5133.5,TEST-W01,white,verified_ok,paper_scans_test.csv
+109,2026-12-16T16:38:11.430+02:00,white printing paper,2120.4,2158.9,2367.4,6476.7,TEST-W01,white,verified_ok,paper_scans_test.csv
+110,2026-12-16T16:38:12.671+02:00,white printing paper,2551.0,2659.6,2958.6,8064.5,TEST-W01,white,verified_ok,paper_scans_test.csv
+146,2026-12-16T16:39:54.452+02:00,white printing paper,2612.3,2720.3,3048.8,8333.3,TEST-W06,white,verified_ok,paper_scans_test.csv
+147,2026-12-16T16:39:55.059+02:00,white printing paper,2590.7,2628.8,2812.1,7331.4,TEST-W06,white,verified_ok,paper_scans_test.csv
+148,2026-12-16T16:39:55.749+02:00,white printing paper,1927.5,1939.5,2066.1,5341.9,TEST-W06,white,verified_ok,paper_scans_test.csv
+149,2026-12-16T16:39:56.468+02:00,white printing paper,1237.0,1413.2,1630.8,4578.8,TEST-W06,white,verified_ok,paper_scans_test.csv
+150,2026-12-16T16:39:57.176+02:00,white printing paper,2857.1,2927.4,3184.7,8474.6,TEST-W06,white,verified_ok,paper_scans_test.csv
+151,2026-12-16T16:39:57.656+02:00,white printing paper,3067.5,3176.6,3521.1,9434.0,TEST-W06,white,verified_ok,paper_scans_test.csv
+152,2026-12-16T16:39:59.269+02:00,white printing paper,2427.2,2417.8,2538.1,6476.7,TEST-W06,white,verified_ok,paper_scans_test.csv
+153,2026-12-16T16:40:00.153+02:00,white printing paper,1807.7,1849.1,2003.2,5263.2,TEST-W06,white,verified_ok,paper_scans_test.csv
+173,2026-12-16T16:43:35.289+02:00,colored craft paper,531.5,499.0,537.3,1539.4,TEST-C01,black,verified_ok,paper_scans_test.csv
+174,2026-12-16T16:43:36.167+02:00,colored craft paper,477.6,453.1,504.4,1459.4,TEST-C01,black,verified_ok,paper_scans_test.csv
+175,2026-12-16T16:43:38.517+02:00,colored craft paper,428.0,410.6,440.0,1265.2,TEST-C01,black,verified_ok,paper_scans_test.csv
+176,2026-12-16T16:43:39.502+02:00,colored craft paper,444.6,414.7,429.3,1147.3,TEST-C01,black,verified_ok,paper_scans_test.csv
+177,2026-12-16T16:43:41.141+02:00,colored craft paper,242.4,236.8,256.9,726.1,TEST-C01,black,verified_ok,paper_scans_test.csv
+187,2026-12-16T16:44:27.410+02:00,colored craft paper,544.3,971.3,1484.6,2907.0,TEST-C03,blue,verified_ok,paper_scans_test.csv
+188,2026-12-16T16:44:28.309+02:00,colored craft paper,460.7,879.7,1383.5,2676.7,TEST-C03,blue,verified_ok,paper_scans_test.csv
+189,2026-12-16T16:44:30.552+02:00,colored craft paper,459.1,870.8,1335.5,2590.7,TEST-C03,blue,verified_ok,paper_scans_test.csv
+190,2026-12-16T16:44:31.839+02:00,colored craft paper,432.1,769.2,1165.0,2325.6,TEST-C03,blue,verified_ok,paper_scans_test.csv
+191,2026-12-16T16:44:33.404+02:00,colored craft paper,301.1,600.7,930.8,1779.4,TEST-C03,blue,verified_ok,paper_scans_test.csv
+192,2026-12-16T16:44:36.790+02:00,colored craft paper,457.0,765.5,1140.5,2285.2,TEST-C03,blue,verified_ok,paper_scans_test.csv
+193,2026-12-16T16:44:38.047+02:00,colored craft paper,382.5,634.4,918.4,1838.2,TEST-C03,blue,verified_ok,paper_scans_test.csv
+194,2026-12-16T16:45:01.392+02:00,colored craft paper,498.6,705.4,592.0,1696.1,TEST-C04,green,verified_ok,paper_scans_test.csv
+195,2026-12-16T16:45:02.503+02:00,colored craft paper,453.1,654.1,554.1,1616.0,TEST-C04,green,verified_ok,paper_scans_test.csv
+196,2026-12-16T16:45:03.355+02:00,colored craft paper,444.1,633.4,551.8,1625.5,TEST-C04,green,verified_ok,paper_scans_test.csv
+197,2026-12-16T16:45:04.918+02:00,colored craft paper,326.4,472.8,391.7,1136.9,TEST-C04,green,verified_ok,paper_scans_test.csv
+198,2026-12-16T16:45:06.653+02:00,colored craft paper,443.8,640.9,536.9,1561.5,TEST-C04,green,verified_ok,paper_scans_test.csv
+199,2026-12-16T16:45:09.269+02:00,colored craft paper,470.5,679.7,576.3,1672.2,TEST-C04,green,verified_ok,paper_scans_test.csv
+200,2026-12-16T16:45:12.462+02:00,colored craft paper,526.9,767.1,645.7,1882.5,TEST-C04,green,verified_ok,paper_scans_test.csv
+201,2026-12-16T16:45:13.261+02:00,colored craft paper,523.2,764.8,640.5,1879.7,TEST-C04,green,verified_ok,paper_scans_test.csv
+202,2026-12-16T16:45:14.464+02:00,colored craft paper,421.0,588.5,491.2,1399.0,TEST-C04,green,verified_ok,paper_scans_test.csv

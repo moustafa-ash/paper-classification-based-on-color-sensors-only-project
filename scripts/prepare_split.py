@@ -17,6 +17,7 @@ from scripts.data_collection.log_scans import (
 ROOT = Path(__file__).resolve().parents[1]
 TRAIN = "training_scans.csv"
 BATCH = "paper_scans_test.csv"
+FROZEN_BATCH_SHA256 = "177e4ecd803822c4c7a7630998ef8019825436297aacdd12e4ea5842634d8e9d"
 CHANNELS = list(COLUMNS[2:6])
 SEED = 42
 TARGET = 0.15
@@ -176,12 +177,19 @@ def prepare(root=ROOT, *, archive=False):
     else:
         content = source.read_bytes()
 
-    training = pd.read_csv(clean / "training_scans_clean.csv", keep_default_na=False,
+    if hashlib.sha256(content).hexdigest() != FROZEN_BATCH_SHA256:
+        raise ValueError(f"SHA-256 mismatch for {BATCH}. Use the frozen December 16 collection.")
+
+    training_bytes = (clean / "training_scans_clean.csv").read_bytes()
+    snapshot_bytes = (raw / TRAIN).read_bytes()
+    training = pd.read_csv(io.BytesIO(training_bytes), keep_default_na=False,
                            dtype={"sheet_id": str, "color": str})
-    original = pd.read_csv(raw / TRAIN, keep_default_na=False)
+    original = pd.read_csv(io.BytesIO(snapshot_bytes), keep_default_na=False)
     train_audit = json.loads((audit / "cleaning_audit_log.json").read_text(encoding="utf-8"))
-    digest = hashlib.sha256((raw / TRAIN).read_bytes()).hexdigest()
-    if (digest != train_audit["source_sha256"] or training.source_row.tolist() != list(range(1, 313))
+    digest = hashlib.sha256(snapshot_bytes).hexdigest()
+    if (digest != train_audit["source_sha256"]
+            or hashlib.sha256(training_bytes).hexdigest() != train_audit["clean_sha256"]
+            or training.source_row.tolist() != list(range(1, 313))
             or not training[list(COLUMNS)].equals(original)):
         raise ValueError("Training snapshot mismatch. Verify the raw data and rerun notebook 02.")
 
@@ -206,12 +214,12 @@ def prepare(root=ROOT, *, archive=False):
                         (manifest, audit / "split_manifest.csv")]:
         table.to_csv(path, index=False, lineterminator="\n")
     (audit / "test_cleaning_audit_log.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     return report["split"]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", action="store_true",
-                        help="Use the completed local test log once, after collection has stopped.")
+                        help="Restore the frozen December 16 archive from the matching local test log.")
     print(json.dumps(prepare(archive=parser.parse_args().archive), indent=2))

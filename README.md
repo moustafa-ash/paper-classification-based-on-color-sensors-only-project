@@ -1,6 +1,6 @@
 # Paper Classification Based on Color Sensors Only Project
 
-This university machine learning project studies whether readings from a low-cost color sensor can distinguish common paper types. The team built an ESP32-based scanner and collected labeled readings. The next phase covers exploratory data analysis (EDA), preprocessing, model evaluation, and an IEEE-format research report.
+This university machine learning project studies whether readings from a low-cost color sensor can distinguish common paper types. The team built an ESP32-based scanner and collected labeled readings. The cleaned dataset contains 531 scans. Use the 451 development scans for model selection and reserve the remaining 80 for final evaluation.
 
 **Research question:** Is a color sensor enough to classify paper types?
 
@@ -14,9 +14,9 @@ A NodeMCU ESP-32S V1.1 reads the frequency output of a GY-31 module with a TCS32
 | Purpose | Command | Local output in [scripts/data_collection/](scripts/data_collection/) |
 | --- | --- | --- |
 | Additional training scans | `python scripts/data_collection/log_scans.py` | `paper_scans_train.csv` |
-| Final test scans on newly purchased, reserved sheets | `python scripts/data_collection/log_test_scans.py` | `paper_scans_test.csv` |
+| New sheets for the independent split | `python scripts/data_collection/log_test_scans.py` | `paper_scans_test.csv` |
 
-Enter `class, sheet ID, color` on one line, for example `colored craft paper, C08, red` for training or `colored craft paper, TEST-C01, red` for a different test sheet. Use a unique ID per physical sheet across both datasets. Wait for **Ready**, then press **SCAN** once per spot. Enter another line when the sheet or surface color changes. Keep the same ID for different spots or colors on the same sheet. Press **Ctrl+C** to stop.
+Enter `class, sheet ID, color` on one line. For a new sheet, replace `<unused ID>` in `colored craft paper, <unused ID>, red` with an ID that contains no spaces and has never been used in either dataset. Wait for **Ready**, then press **SCAN** once per spot. Enter another line when the sheet or surface color changes. Keep the same ID for different spots or colors on the same sheet. Press **Ctrl+C** to stop.
 
 The loggers check IDs against both local CSVs and archived training and test CSVs. Keep the local files together. Git ignores both outputs, so coordinate sheet IDs across machines. When archiving another batch, include only newly collected scans and check timestamps against earlier batches. Keep the entire new collection separate until the whole-sheet split is frozen.
 
@@ -26,7 +26,11 @@ The diagram is a hardware reference. Its example labels come from an earlier des
 
 ## Dataset
 
-Start EDA and cleaning with [training_scans.csv](data/data_raw/training_scans.csv). This December 14, 2026 snapshot contains **312 raw scans** across five classes. Load this file alone because it already includes both batches below. The reproducible cleaning workflow is [02_clean.ipynb](notebooks/02_clean.ipynb); its outputs are [training_scans_clean.csv](data/data_clean/training_scans_clean.csv) and [cleaning_audit_log.json](data/audit/cleaning_audit_log.json). The notebook retains every scan, preserves unknown metadata as blank, validates finite positive sensors and timestamp offsets before ratio checks, records source-row review notes, and checks that the raw file remains unchanged. The first section always cleans this snapshot independently. The final section runs only after a completed collection has been archived. Neither section fits preprocessing.
+Use the [development-only bundle](docs/research/evaluation-handoff.md) for preprocessing, model selection and [03_final_eda.ipynb](notebooks/03_final_eda.ipynb). The [December 16 split](#december-16-split) is fixed. Loading the original training snapshot alongside the development file would count those 312 scans twice.
+
+### December 14 training snapshot
+
+To reproduce the first cleaning step, start with [training_scans.csv](data/data_raw/training_scans.csv). This December 14, 2026 snapshot contains **312 raw scans** across five classes. Load this file alone because it already includes both batches below. The reproducible cleaning workflow is [02_clean.ipynb](notebooks/02_clean.ipynb); its outputs are [training_scans_clean.csv](data/data_clean/training_scans_clean.csv) and [cleaning_audit_log.json](data/audit/cleaning_audit_log.json). The notebook retains every scan, preserves unknown metadata as blank, validates finite positive sensors and timestamp offsets before ratio checks, records source-row review notes, and checks that the raw file remains unchanged. The first section always cleans this snapshot independently. The final section runs only after a completed collection has been archived. Neither section fits preprocessing.
 
 The [original CSV](data/data_raw/paper_scans.csv) contains **250 labeled scans** across five classes. The team scanned different spots on approximately 23–25 physical sheets, including 8–10 black matte sheets, 3 large cardboard pieces, and 4 sheets each of white printing, glossy, and light-blue craft paper. The cardboard included brown, white-coated, and black-painted surfaces. Individual sheet IDs and per-scan surface colors were not recorded. Use timestamps to investigate duplicate records. CSV order cannot establish sheet identity.
 
@@ -58,33 +62,44 @@ Use the four sensor readings and their derivatives as predictors. See the [class
 
 ### Reproduce the cleaned snapshot
 
-Run all cells of [02_clean.ipynb](notebooks/02_clean.ipynb) from the repository root or the notebooks directory with NumPy and pandas 2.0 or later. The notebook reads the December 14 archive only to verify the timestamp, class, sheet ID and color of each corresponding training record. A mismatch stops the export and reports the affected training rows.
+Run all cells of [02_clean.ipynb](notebooks/02_clean.ipynb) from the repository root or the notebooks directory with NumPy and pandas 2.0 or later. The notebook verifies every training record against the original CSV or the December 14 archive. It compares all four frequencies as exact decimals and reports the source rows if any value differs or loses precision during cleaning.
 
-The audit records SHA-256 hashes for both inputs and the clean CSV. It omits the run time so identical inputs reproduce identical files. Each transformation reports how many rows it processed and which rows gained a field or changed a value. All 312 rows receive an audit note. The separate flagged row list identifies the scans requiring review. Keep the note out of model inputs because the outlier check uses class labels.
+The audit records SHA-256 hashes for the merged snapshot, both constituent files and the clean CSV. It omits the run time so identical inputs reproduce identical files. Each transformation reports how many rows it processed and which rows gained a field or changed a value. All 312 rows receive an audit note. The separate flagged row list identifies the scans requiring review. Keep the note out of model inputs because the outlier check uses class labels.
 
 Run `python -m unittest discover -s tests -v` from the repository root with Python 3.11 or later. The tests run the notebook cells against temporary copies.
 
-### Prepare the independent test sheets
+### December 16 split
 
-**Current status** — The original training snapshot has 312 scans before and after cleaning. The new collection and final split are pending. No test results are reported.
+The December 16 archive contains **219 scans from 28 new sheets**. Cleaning retained every scan. The evaluation owner keeps the raw archive and full collection QA audit. Development EDA computes descriptive sensor checks on development readings only.
+
+The 15% target for 531 scans is 79.65 scans. The nearest feasible whole-sheet allocation reserved **80 scans from 11 sheets (15.07%)** for testing. The other 139 new scans from 17 sheets joined the original 312, giving **451 development scans (84.93%)**. The `TEST-` prefix identifies collection origin. Always use the manifest to determine partition membership.
+
+| Paper type | New scans | Development scans | Test scans | Known development sheets | Test sheets |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Black matte paper | 44 | 81 | 12 | 5 | 2 |
+| Cardboard | 25 | 87 | 17 | 2 | 2 |
+| Colored craft paper | 47 | 131 | 21 | 10 | 3 |
+| Glossy paper | 33 | 51 | 14 | 2 | 2 |
+| White printing paper | 70 | 101 | 16 | 6 | 2 |
+| **Total** | **219** | **451** | **80** | **25** | **11** |
+
+Only new sheets were eligible for testing. The split reserved at least two per class, minimized deviation from the overall target, then minimized squared deviations from 15% of each class. Seed 42 resolved equivalent sheet choices. Assignments used class, sheet ID, source and scan counts only. All five validation folds contain all five classes. Folds 1 through 5 contain 94, 90, 89, 89 and 89 scans, respectively.
+
+#### Reproduce the partition and share the development bundle
 
 Use Python 3.11 or later with NumPy, pandas 2.0 or later, Matplotlib 3.10 or later and a Jupyter kernel. Run commands from the repository root.
 
-1. Complete the test log on newly purchased sheets and stop the logger. Confirm each physical sheet has one globally unique ID across collectors. Use the same ID for different colors on a sheet.
-2. Run `python -m scripts.prepare_split --archive` **once after collection**. This takes the logger lock, validates the completed file and preserves its exact bytes in `data/data_raw/paper_scans_test.csv`. It refuses to replace a different archive. Never append the original training batches to the 312 rows again.
-3. To reproduce the exports from the archive, run [02_clean.ipynb](notebooks/02_clean.ipynb) or `python -m scripts.prepare_split` with the cleaned training snapshot present. The workflow stops for missing fields, invalid labels, conflicting or reused sheet IDs, timestamps without offsets, invalid frequencies and repeated UTC instants with identical measurements. Review flags preserve intentional spot repeats and unusual ratios.
-4. Run [03_final_eda.ipynb](notebooks/03_final_eda.ipynb) with its default settings. It displays development readings and partition counts. Only after recording the final evaluation, set `FINAL_EVALUATION_COMPLETE = True` and rerun to compare both partitions. Keep the saved default disabled during model selection.
-
-#### Why the split may differ from 85/15
-
-All 312 original scans stay in development. Only new sheets are eligible for test. The split reserves at least two sheets of each class where available, or the only sheet if there is just one. Check the reported classes with fewer than two sheets before claiming coverage. The algorithm chooses the closest feasible total to 15% of all scans, then minimizes squared deviations from 15% of each class. Seed 42 resolves equivalent sheet choices. Assignments use only class, sheet ID, source and scan counts. Freeze them before fitting models.
+1. From the evaluation owner's full checkout, run [02_clean.ipynb](notebooks/02_clean.ipynb) to reproduce the cleaned snapshot and both partitions. With the cleaned snapshot in place, `python -m scripts.prepare_split` reproduces the split alone. Use `--archive` only to restore the December 16 archive from an identical local log. Both commands verify the frozen collection's SHA-256 before writing split outputs. Archive new collections under a separate dataset version.
+2. Run `python -m scripts.development_data --bundle paper-development-2026-12-16.zip` to package the frozen development CSV, sensor-free manifest, notebook, loader and handoff guide. Share that bundle with the modeling team. It contains neither holdout measurement file nor the full collection audit.
+3. Run [03_final_eda.ipynb](notebooks/03_final_eda.ipynb) from the extracted bundle. The notebook verifies the development CSV and manifest before analysis. See the [evaluation handoff](docs/research/evaluation-handoff.md) for custody and the final evaluation procedure.
+4. Run `python -m unittest discover -s tests -v` in the full checkout to verify integrity, reproducibility and the holdout-free workflow.
 
 | Output | Use |
 | --- | --- |
 | `data/data_clean/development_scans_clean.csv` | Training snapshot plus surplus whole sheets. Use this alone for model development. |
 | `data/data_clean/test_scans_clean.csv` | Reserved sheets for the one final evaluation. |
 | `data/audit/split_manifest.csv` | Join by `source_file` and `source_row`. Each development row has one validation fold from 1 to 5. Test folds are blank. |
-| `data/audit/test_cleaning_audit_log.json` | New batch counts, input hashes, normalization and review rows, achieved fractions, sheet coverage and split rules. |
+| `data/audit/test_cleaning_audit_log.json` | Evaluation owner's collection QA record with input hashes, normalization, reviewed rows, counts and rules. |
 
 For each validation fold, train on the other four development folds. The folds balance class counts while keeping each known sheet together. The 250 unknown IDs receive scan-level assignments, so repeated positions may cross folds and inflate validation estimates. Only the reserved sheets support claims about unseen sheets. Use the four channels and their derivatives as predictors. Exclude the manifest, audit fields, sheet IDs, colors and timestamps. Fit all learned preprocessing and augmentation within training folds.
 
@@ -118,8 +133,8 @@ For each validation fold, train on the other four development folds. The folds b
 
 ## Next milestones
 
-1. Audit the scans and collection records, check whether sheet identities can be recovered, and document cleaning decisions.
-2. Define evaluation splits, establish a baseline, and compare models using only the sensor readings and features derived from them.
+1. Establish a baseline and compare models on the five fixed development folds using only sensor readings and features derived from them.
+2. Select the pipeline using validation results and refit it on all 451 development scans.
 3. Evaluate the selected model on held-out data. Report macro F1, accuracy, per-class metrics, and where the model confuses paper types. Qualify conclusions according to the evaluation design.
 4. Write the course paper in [`docs/research/`](docs/research/) using the [IEEE conference template](https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/authoring-tools-and-templates/). Include an abstract, index terms, introduction, related work, methods, results, discussion, conclusion, and numbered references. Follow the template's figure and table conventions.
 
