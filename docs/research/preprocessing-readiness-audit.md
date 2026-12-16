@@ -51,3 +51,31 @@ The independent re-audit reran the full suite and reviewed the publication guard
 | F10 | P2 · `scripts/development_data.py`, bundle guard | Set the final evaluation switch to true at the start of the later comparison cell and keep the input switch false. The packager accepts the notebook. Execution from an isolated bundle then fails on the missing test export. The guard counts writes only in the input cell. | Count writes to the switch across all code cells and retain the requirement for one direct false assignment in the input cell. Verify a later reassignment is refused and default bundle execution succeeds. |
 | F11 | P3 · `tests/test_prepare_split.py`, end of file | `git diff --check` detects a trailing blank line left by test consolidation and returns a failure. | Remove the blank line and rerun the diff check. |
 
+### Final re-audit and readiness
+
+Closed F10 by checking assignments across every code cell. Its regression failed before the fix and passed afterward. Rechecked the entire change against the project requirements and the original failure cases using Ponytail Review. The final diff check passed after the test and report whitespace cleanup. The final pass found zero unresolved actionable issues within scope.
+
+| Check | Final result |
+| --- | --- |
+| Full unittest suite | 30 passed. It covers frozen restore and replay, unchanged outputs on incompatible input, valid and damaged serial events, incomplete peer logs, positive frequencies and isolated bundle execution. |
+| Fresh notebook kernels | All three notebooks ran from the repository root. The first re-audit also ran them from the notebooks directory. The development EDA ran from the extracted five-file bundle without any holdout measurement file or collection audit. |
+| Data integrity and reproducibility | All 11 tracked data and audit artifacts match the baseline bytes. Both cleaning and split replay reproduced the committed outputs. Exactly 531 inputs appear once across the frozen 451 development and 80 test scans. |
+| Fold integrity | Five folds of 94, 90, 89, 89 and 89 have all five classes. The 25 known development sheets stay intact in their assigned folds. Eleven reserved sheets have blank folds and zero known sheet overlap. |
+| Preprocessing input | The verified development loader returns exactly 451 rows. Selecting its four sensor columns yields finite positive frequencies, with 451 targets and aligned integer folds 1–5. Metadata remains available for auditing and grouping. |
+| Engineering and ML review | The original and repaired flows were traced from collection to development handoff. Confirmed redundancies were removed and the shared loader now uses the same hash check as publishing. Local documentation links resolve. Development analysis uses development measurements and the proposed learned transforms and resampling operate inside training folds. |
+
+| Size measure | Baseline | Final |
+| --- | ---: | ---: |
+| Python script lines | 734 | 760 |
+| Python script control-flow nodes | 105 | 111 |
+| Notebook code lines | 652 | 651 |
+| Notebook control-flow nodes | 43 | 43 |
+| Dependencies in setup instructions | 5 | 5 |
+
+The production growth comes from validating every frozen export before publishing and checking the bundle's evaluation switch across the notebook. The synthetic archive CLI test was removed. Algorithm coverage remains in the synthetic split tests, and the real collection covers archive replay.
+
+**READY FOR PREPROCESSING**
+
+The 250 historical scans still have unknown sheet IDs and colors. Their repeated positions can make five-fold development estimates optimistic, so use the 11 reserved sheets for a pilot assessment of unseen-sheet performance under the sampled conditions. The full repository and its history contain the held-out readings. Evaluation custody and use of the development bundle are part of the experimental protocol.
+
+Physical measurements and live serial transport were outside this offline audit. Windows ran the tests and fresh kernels. The non-Windows lock path was inspected. The readiness check stopped at the preprocessing input contract.
