@@ -71,6 +71,7 @@ def sheet_inventory():
         read_sheet_classes(path, training)
     read_sheet_classes(TRAIN_PATH, training)
     testing = {}
+    read_sheet_classes(RAW_DIR / "paper_scans_test.csv", testing)
     read_sheet_classes(TEST_PATH, testing)
     overlap = training.keys() & testing.keys()
     if overlap:
