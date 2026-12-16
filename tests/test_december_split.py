@@ -7,11 +7,11 @@ import unittest
 from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts import prepare_split as split
 
 DATA = split.ROOT / "data"
-BATCH_SHA = "177e4ecd803822c4c7a7630998ef8019825436297aacdd12e4ea5842634d8e9d"
 
 
 def records(path):
@@ -26,7 +26,7 @@ def source_key(row):
 class DecemberSplitTests(unittest.TestCase):
     def test_every_source_record_is_preserved_once(self):
         self.assertEqual(hashlib.sha256((DATA / "data_raw" / split.BATCH).read_bytes()).hexdigest(),
-                         BATCH_SHA)
+                         split.FROZEN_BATCH_SHA256)
         originals = {}
         for name, count in [(split.TRAIN, 312), (split.BATCH, 219)]:
             rows = records("data_raw/" + name)
@@ -75,6 +75,26 @@ class DecemberSplitTests(unittest.TestCase):
         self.assertEqual(fold_classes, {str(i): set(split.PAPER_CLASSES) for i in range(1, 6)})
         self.assertEqual(Counter(r["validation_fold"] for r in manifest),
                          {"1": 94, "2": 90, "3": 89, "4": 89, "5": 89, "": 80})
+
+    def test_changed_batch_cannot_replace_frozen_outputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = shutil.copytree(DATA, root / "data")
+            source = data / "data_raw" / split.BATCH
+            original = source.read_bytes()
+            changed = original.replace(b"TEST-BM01", b"TEST-BM10", 1)
+            self.assertNotEqual(original, changed)
+            source.write_bytes(changed)
+            outputs = ("data_clean/development_scans_clean.csv", "data_clean/test_scans_clean.csv",
+                       "audit/split_manifest.csv", "audit/test_cleaning_audit_log.json")
+            with patch.object(split, "TEST_PATH", source), patch.object(split, "collection_session"), \
+                    patch.object(split, "sheet_inventory"):
+                for archive in (False, True):
+                    with self.subTest(archive=archive):
+                        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                            split.prepare(root, archive=archive)
+                        for name in outputs:
+                            self.assertEqual((data / name).read_bytes(), (DATA / name).read_bytes(), name)
 
     def test_archive_reproduces_committed_outputs(self):
         with tempfile.TemporaryDirectory() as temp:

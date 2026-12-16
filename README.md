@@ -16,7 +16,7 @@ A NodeMCU ESP-32S V1.1 reads the frequency output of a GY-31 module with a TCS32
 | Additional training scans | `python scripts/data_collection/log_scans.py` | `paper_scans_train.csv` |
 | New sheets for the independent split | `python scripts/data_collection/log_test_scans.py` | `paper_scans_test.csv` |
 
-Enter `class, sheet ID, color` on one line, for example `colored craft paper, C08, red` for training or `colored craft paper, TEST-C01, red` for a different test sheet. Use a unique ID per physical sheet across both datasets. Wait for **Ready**, then press **SCAN** once per spot. Enter another line when the sheet or surface color changes. Keep the same ID for different spots or colors on the same sheet. Press **Ctrl+C** to stop.
+Enter `class, sheet ID, color` on one line. For a new sheet, replace `<unused ID>` in `colored craft paper, <unused ID>, red` with an ID that contains no spaces and has never been used in either dataset. Wait for **Ready**, then press **SCAN** once per spot. Enter another line when the sheet or surface color changes. Keep the same ID for different spots or colors on the same sheet. Press **Ctrl+C** to stop.
 
 The loggers check IDs against both local CSVs and archived training and test CSVs. Keep the local files together. Git ignores both outputs, so coordinate sheet IDs across machines. When archiving another batch, include only newly collected scans and check timestamps against earlier batches. Keep the entire new collection separate until the whole-sheet split is frozen.
 
@@ -89,7 +89,7 @@ Only new sheets were eligible for testing. The split reserved at least two per c
 
 Use Python 3.11 or later with NumPy, pandas 2.0 or later, Matplotlib 3.10 or later and a Jupyter kernel. Run commands from the repository root.
 
-1. From the evaluation owner's full checkout, run [02_clean.ipynb](notebooks/02_clean.ipynb) to reproduce the cleaned snapshot and both partitions. With the cleaned snapshot in place, `python -m scripts.prepare_split` reproduces the split alone. The one-time `--archive` option was used after collection stopped.
+1. From the evaluation owner's full checkout, run [02_clean.ipynb](notebooks/02_clean.ipynb) to reproduce the cleaned snapshot and both partitions. With the cleaned snapshot in place, `python -m scripts.prepare_split` reproduces the split alone. Use `--archive` only to restore the December 16 archive from an identical local log. Both commands verify the frozen collection's SHA-256 before writing split outputs. Archive new collections under a separate dataset version.
 2. Run `python -m scripts.development_data --bundle paper-development-2026-12-16.zip` to package the frozen development CSV, sensor-free manifest, notebook, loader and handoff guide. Share that bundle with the modeling team. It contains neither holdout measurement file nor the full collection audit.
 3. Run [03_final_eda.ipynb](notebooks/03_final_eda.ipynb) from the extracted bundle. The notebook verifies the development CSV and manifest before analysis. See the [evaluation handoff](docs/research/evaluation-handoff.md) for custody and the final evaluation procedure.
 4. Run `python -m unittest discover -s tests -v` in the full checkout to verify integrity, reproducibility and the holdout-free workflow.

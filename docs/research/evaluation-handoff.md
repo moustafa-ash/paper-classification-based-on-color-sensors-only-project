@@ -19,7 +19,18 @@ folds = development["validation_fold"]
 
 The loader checks both file hashes, validates the partition and fold rules, and joins development scans to the manifest by `source_file` and one-based `source_row`. For fold `k`, validate on `folds == k` and fit on `folds != k`. Use `sheet_id` for checking groups. The legacy 250 scans have blank sheet IDs and colors. Leave those values unknown. Known sheets stay whole, but the fixed five folds estimate scan-level performance because legacy positions may be correlated across folds.
 
-Use the four frequencies and features derived solely from them. Exclude `class` from predictors and keep timestamps, sheet IDs, colors, filenames, source rows, audit notes, partitions, folds and collection order out of the features. Fit scaling, imputation, feature selection, dimensionality reduction, class weights, SMOTE and any noise parameter estimates inside each training fold. Use real, unmodified validation observations and keep preprocessing steps comparable across the four planned experiments. For Gaussian noise, use fixed-spot training repeats or describe assumed noise levels as exploratory. Derive features again after channel augmentation.
+Use the four frequencies and features derived solely from them. Exclude `class` from predictors and keep timestamps, sheet IDs, colors, filenames, source rows, audit notes, partitions, folds and collection order out of the features. Fit scaling, imputation, feature selection and dimensionality reduction inside each training fold. Use real, unmodified validation observations.
+
+### Compare class imbalance strategies
+
+Run four experiments with the same classifier, features, preprocessing, validation folds and random seeds where supported. Apply each strategy only to the training portion of each fold.
+
+1. **Unmodified baseline.** Keep the observed class distribution and give every scan equal weight.
+2. **Class weights.** Compute weights from the training fold and record the weighting rule.
+3. **SMOTE.** Use neighbors from the same minority class within the training fold. Check that each class has enough samples and record sampling targets, scaling and neighbor count.
+4. **Gaussian noise.** Estimate channel variation from repeated training measurements of a fixed spot. If unavailable, label assumed noise levels as exploratory. Reject nonpositive or nonfinite simulated frequencies.
+
+Recompute derived features after augmentation and record real and synthetic counts separately. Rank the four strategies by validation macro F1 and inspect per-class recall, especially for glossy paper.
 
 ## Evaluation custody
 

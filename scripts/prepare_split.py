@@ -17,6 +17,7 @@ from scripts.data_collection.log_scans import (
 ROOT = Path(__file__).resolve().parents[1]
 TRAIN = "training_scans.csv"
 BATCH = "paper_scans_test.csv"
+FROZEN_BATCH_SHA256 = "177e4ecd803822c4c7a7630998ef8019825436297aacdd12e4ea5842634d8e9d"
 CHANNELS = list(COLUMNS[2:6])
 SEED = 42
 TARGET = 0.15
@@ -176,6 +177,9 @@ def prepare(root=ROOT, *, archive=False):
     else:
         content = source.read_bytes()
 
+    if hashlib.sha256(content).hexdigest() != FROZEN_BATCH_SHA256:
+        raise ValueError(f"SHA-256 mismatch for {BATCH}. Use the frozen December 16 collection.")
+
     training_bytes = (clean / "training_scans_clean.csv").read_bytes()
     snapshot_bytes = (raw / TRAIN).read_bytes()
     training = pd.read_csv(io.BytesIO(training_bytes), keep_default_na=False,
@@ -217,5 +221,5 @@ def prepare(root=ROOT, *, archive=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", action="store_true",
-                        help="Use the completed local test log once, after collection has stopped.")
+                        help="Restore the frozen December 16 archive from the matching local test log.")
     print(json.dumps(prepare(archive=parser.parse_args().archive), indent=2))
