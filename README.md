@@ -89,7 +89,7 @@ Only new sheets were eligible for testing. The split reserved at least two per c
 
 Use Python 3.11 or later with NumPy, pandas 2.0 or later, Matplotlib 3.10 or later and a Jupyter kernel. Run commands from the repository root.
 
-1. From the evaluation owner's full checkout, run [02_clean.ipynb](notebooks/02_clean.ipynb) to reproduce the cleaned snapshot and both partitions. With the cleaned snapshot in place, `python -m scripts.prepare_split` reproduces the split alone. Use `--archive` only to restore the December 16 archive from an identical local log. Both commands verify the frozen collection's SHA-256 before writing split outputs. Archive new collections under a separate dataset version.
+1. From the evaluation owner's full checkout, run [02_clean.ipynb](notebooks/02_clean.ipynb) to reproduce the cleaned snapshot and both partitions. With the cleaned snapshot in place, `python -m scripts.prepare_split` reproduces the split alone. Use `--archive` only to restore the December 16 archive from an identical local log. Replay verifies the frozen collection and the regenerated development CSV, test CSV, and manifest against their release hashes before writing split outputs. Archive new collections under a separate dataset version.
 2. Run `python -m scripts.development_data --bundle paper-development-2026-12-16.zip` to package the frozen development CSV, sensor-free manifest, notebook, loader and handoff guide. Share that bundle with the modeling team. It contains neither holdout measurement file nor the full collection audit.
 3. Run [03_final_eda.ipynb](notebooks/03_final_eda.ipynb) from the extracted bundle. The notebook verifies the development CSV and manifest before analysis. See the [evaluation handoff](docs/research/evaluation-handoff.md) for custody and the final evaluation procedure.
 4. Run `python -m unittest discover -s tests -v` in the full checkout to verify integrity, reproducibility and the holdout-free workflow.
@@ -107,7 +107,7 @@ For each validation fold, train on the other four development folds. The folds b
 
 | Directory | Purpose |
 | --- | --- |
-| [`docs/hardware/`](docs/hardware/) | Build and collection documentation |
+| [Hardware and data collection](#hardware-and-data-collection) | Wiring, firmware and collection instructions |
 | [`docs/research/`](docs/research/) | IEEE-format research paper and supporting notes |
 | [`images/hardware/`](images/hardware/) and [`images/figures/`](images/figures/) | Wiring reference and future research figures |
 | [`scripts/`](scripts/) and [`arduino/`](arduino/) | Collection logger and ESP32 firmware |

@@ -1,11 +1,10 @@
 """Check the frozen loader and EDA with the held-out data withheld."""
 
-import contextlib
 from hashlib import sha256
-import io
-import json
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -34,23 +33,55 @@ class DevelopmentDataTests(unittest.TestCase):
             self.assertEqual(set(archive.namelist()), {path.as_posix() for path in release.BUNDLE_FILES})
             archive.extractall(extracted)
 
-        notebook = json.loads((extracted / release.EDA_NOTEBOOK).read_bytes())
-        scope = {"display": lambda *args: None}
-        with contextlib.chdir(extracted), contextlib.redirect_stdout(io.StringIO()) as output:
-            with patch("matplotlib.pyplot.show", side_effect=lambda: scope["plt"].close("all")):
-                for cell in notebook["cells"]:
-                    if cell["cell_type"] == "code":
-                        self.assertEqual(cell["outputs"], [])
-                        exec(compile("".join(cell["source"]), cell["id"], "exec"), scope)
-        self.assertEqual(len(scope["dev"]), 451)
-        self.assertFalse(scope["FINAL_EVALUATION_COMPLETE"])
-        self.assertIn("Test measurements remain unopened", output.getvalue())
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", """
+import json
+from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")
+from matplotlib import pyplot as plt
+plt.show = lambda: plt.close("all")
+notebook = json.loads(Path("notebooks/03_final_eda.ipynb").read_bytes())
+scope = {}
+for cell in notebook["cells"]:
+    if cell["cell_type"] == "code":
+        assert cell["outputs"] == []
+        exec(compile("".join(cell["source"]), cell["id"], "exec"), scope)
+from scripts import development_data
+assert Path(development_data.__file__).resolve().is_relative_to(Path.cwd().resolve())
+assert len(scope["dev"]) == 451
+assert scope["FINAL_EVALUATION_COMPLETE"] is False
+"""],
+            cwd=extracted, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Test measurements remain unopened", result.stdout)
 
     def test_bundle_rejects_enabled_final_comparison(self):
         notebook = self.root / release.EDA_NOTEBOOK
         content = notebook.read_bytes().replace(b"FINAL_EVALUATION_COMPLETE = False",
                                                 b"FINAL_EVALUATION_COMPLETE = True")
         notebook.write_bytes(content)
+        with self.assertRaisesRegex(ValueError, "Disable the final comparison"):
+            release.write_bundle(self.root / "development.zip", self.root)
+
+    def test_bundle_accepts_comment_on_disabled_comparison(self):
+        notebook = self.root / release.EDA_NOTEBOOK
+        notebook.write_bytes(notebook.read_bytes().replace(
+            b"FINAL_EVALUATION_COMPLETE = False",
+            b"FINAL_EVALUATION_COMPLETE = False  # Evaluation owner's switch",
+        ))
+        bundle = self.root / "development.zip"
+        release.write_bundle(bundle, self.root)
+        self.assertTrue(bundle.is_file())
+
+    def test_bundle_rejects_a_second_assignment_enabling_comparison(self):
+        notebook = self.root / release.EDA_NOTEBOOK
+        notebook.write_bytes(notebook.read_bytes().replace(
+            b"FINAL_EVALUATION_COMPLETE = False",
+            b"FINAL_EVALUATION_COMPLETE = False\\nFINAL_EVALUATION_COMPLETE = True",
+        ))
         with self.assertRaisesRegex(ValueError, "Disable the final comparison"):
             release.write_bundle(self.root / "development.zip", self.root)
 

@@ -61,11 +61,16 @@ def collection_session():
         yield
 
 
-def read_sheet_classes(path, sheets):
+def read_sheet_classes(path, sheets, *, local=False):
     if not path.exists() or path.stat().st_size == 0:
         return
 
     with path.open(newline="", encoding="utf-8") as source:
+        if local:
+            source.buffer.seek(-1, 2)
+            if source.buffer.read(1) != b"\n":
+                raise ValueError(f"{path.name} has an unfinished final line. Repair it before collecting.")
+            source.seek(0)
         reader = csv.DictReader(source, strict=True)
         if tuple(reader.fieldnames or ()) != COLUMNS:
             raise ValueError(
@@ -91,10 +96,10 @@ def sheet_inventory():
     training = {}
     for path in RAW_DIR.glob("paper_scans_train_*.csv"):
         read_sheet_classes(path, training)
-    read_sheet_classes(TRAIN_PATH, training)
+    read_sheet_classes(TRAIN_PATH, training, local=True)
     testing = {}
     read_sheet_classes(RAW_DIR / "paper_scans_test.csv", testing)
-    read_sheet_classes(TEST_PATH, testing)
+    read_sheet_classes(TEST_PATH, testing, local=True)
     overlap = training.keys() & testing.keys()
     if overlap:
         raise ValueError(
@@ -139,17 +144,9 @@ def read_labels(labels):
 
 def prepare_csv(output):
     writer = csv.writer(output)
-    end = output.seek(0, 2)
-    if end == 0:
+    if output.seek(0, 2) == 0:
         writer.writerow(COLUMNS)
         output.flush()
-    else:
-        output.seek(end - 1)
-        if output.read(1) != "\n":
-            raise ValueError(
-                "The existing CSV has an unfinished final line. Repair it before appending."
-            )
-        output.seek(0, 2)
     return writer
 
 
@@ -238,10 +235,12 @@ def collect_scans(connection, output, writer, labels, sheets, other_sheets):
                         f"Saved {paper_class}, {sheet_id}, {color}: {', '.join(fields)} Hz (R, G, B, clear)"
                     )
             scan_sheet = scan_started = None
-        elif line.startswith("Hz:"):
-            print(
-                "The ESP32 is running the older sketch. Upload the updated paper_classifier.ino first."
-            )
+        else:
+            scan_sheet = scan_started = None
+            if line.startswith("Hz:"):
+                print(
+                    "The ESP32 is running the older sketch. Upload the updated paper_classifier.ino first."
+                )
 
 
 def main(*, test=False):

@@ -7,7 +7,7 @@
   The module's LED-control pin stays open for the initial lamp check.
 
   Upload this sketch, close Arduino Serial Monitor, then run log_scans.py
-  on the PC. Type a class name in the logger and press the SCAN button.
+  on the PC. Enter class, sheet ID, and color. Wait for Ready and press SCAN.
 */
 #include <Arduino.h>
 

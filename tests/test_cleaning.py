@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from contextlib import chdir, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = Path("data/data_raw/training_scans.csv")
@@ -71,6 +72,17 @@ class CleaningTests(unittest.TestCase):
                 self.rows[1][field] = value
                 self.assert_rejected()
                 self.rows[1][field] = original
+
+    def test_historical_eda_rejects_negative_color_frequency(self):
+        self.rows[1][2] = "-1"
+        self.write_rows()
+        notebook = json.loads((ROOT / "notebooks/01_initial_eda.ipynb").read_bytes())
+        cells = {cell["id"]: "".join(cell["source"]) for cell in notebook["cells"]}
+        scope = {}
+        with chdir(self.root), redirect_stdout(io.StringIO()), patch("IPython.display.display"):
+            exec(cells["f5975d8c"], scope)
+            with self.assertRaisesRegex(AssertionError, "nonpositive"):
+                exec(cells["371aff58"], scope)
 
     def test_changed_constituent_frequency_is_rejected(self):
         for index in (1, 251):

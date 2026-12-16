@@ -1,6 +1,7 @@
 """Regression checks for the frozen December 16 collection and split."""
 import csv
 import hashlib
+import json
 import shutil
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts import prepare_split as split
+from scripts.data_collection import log_scans
 
 DATA = split.ROOT / "data"
 
@@ -24,6 +26,26 @@ def source_key(row):
 
 
 class DecemberSplitTests(unittest.TestCase):
+    def test_rehashed_training_cannot_replace_frozen_outputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = shutil.copytree(DATA, root / "data")
+            training = data / "data_clean/training_scans_clean.csv"
+            original = training.read_bytes()
+            changed = original.replace(b"verified_ok", b"reviewed_ok", 1)
+            self.assertNotEqual(changed, original)
+            training.write_bytes(changed)
+            audit = data / "audit/cleaning_audit_log.json"
+            record = json.loads(audit.read_bytes())
+            record["clean_sha256"] = hashlib.sha256(changed).hexdigest()
+            audit.write_text(json.dumps(record), encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                split.prepare(root)
+            for name in ("data_clean/development_scans_clean.csv", "data_clean/test_scans_clean.csv",
+                         "audit/split_manifest.csv", "audit/test_cleaning_audit_log.json"):
+                self.assertEqual((data / name).read_bytes(), (DATA / name).read_bytes(), name)
+
     def test_every_source_record_is_preserved_once(self):
         self.assertEqual(hashlib.sha256((DATA / "data_raw" / split.BATCH).read_bytes()).hexdigest(),
                          split.FROZEN_BATCH_SHA256)
@@ -99,12 +121,23 @@ class DecemberSplitTests(unittest.TestCase):
     def test_archive_reproduces_committed_outputs(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for name in ("data_raw/training_scans.csv", "data_raw/paper_scans_test.csv",
+            for name in ("data_raw/training_scans.csv",
                          "data_clean/training_scans_clean.csv", "audit/cleaning_audit_log.json"):
                 output = root / "data" / name
                 output.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(DATA / name, output)
-            split.prepare(root)
+            local_log = root / split.BATCH
+            shutil.copyfile(DATA / "data_raw" / split.BATCH, local_log)
+            with patch.object(split, "TEST_PATH", local_log), patch.multiple(
+                log_scans, DATA_DIR=root, RAW_DIR=root / "data/data_raw",
+                TRAIN_PATH=root / "train.csv", TEST_PATH=local_log,
+            ):
+                report = split.prepare(root, archive=True)
+                self.assertEqual((root / "data/data_raw" / split.BATCH).read_bytes(), local_log.read_bytes())
+                local_log.write_bytes(local_log.read_bytes().replace(b"TEST-BM01", b"TEST-BM10", 1))
+                with self.assertRaisesRegex(ValueError, "already exists"):
+                    split.prepare(root, archive=True)
+            self.assertEqual(split.prepare(root), report)
             for name in ("data_clean/development_scans_clean.csv", "data_clean/test_scans_clean.csv",
                          "audit/split_manifest.csv", "audit/test_cleaning_audit_log.json"):
                 self.assertEqual((root / "data" / name).read_bytes(), (DATA / name).read_bytes(), name)

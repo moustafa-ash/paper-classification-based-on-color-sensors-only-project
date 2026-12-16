@@ -1,6 +1,7 @@
 """Load the frozen December 16 development release or package it for handoff."""
 
 import argparse
+import ast
 import json
 from hashlib import sha256
 from io import BytesIO
@@ -36,13 +37,17 @@ BUNDLE_FILES = (DEVELOPMENT, MANIFEST, Path("scripts/development_data.py"), EDA_
                 Path("docs/research/evaluation-handoff.md"))
 
 
+def verify_release_bytes(path, content):
+    if sha256(content).hexdigest() != FROZEN_SHA256[path]:
+        raise ValueError(f"SHA-256 mismatch for frozen release file: {path.as_posix()}")
+
+
 def verified_bytes(root, path):
     try:
         content = (root / path).read_bytes()
     except FileNotFoundError as exc:
         raise ValueError(f"Missing frozen release file: {path.as_posix()}") from exc
-    if sha256(content).hexdigest() != FROZEN_SHA256[path]:
-        raise ValueError(f"SHA-256 mismatch for frozen release file: {path.as_posix()}")
+    verify_release_bytes(path, content)
     return content
 
 
@@ -119,7 +124,21 @@ def write_bundle(output, root=ROOT):
     }
     notebook = json.loads(contents[EDA_NOTEBOOK])
     inputs = next(cell for cell in notebook["cells"] if cell.get("id") == "inputs")
-    if "FINAL_EVALUATION_COMPLETE = False" not in "".join(inputs["source"]).splitlines():
+    script = ast.parse("".join(inputs["source"]))
+    flag = "FINAL_EVALUATION_COMPLETE"
+    assignments = [
+        node.value
+        for node in script.body
+        if isinstance(node, ast.Assign)
+        and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id == flag
+    ]
+    writes = sum(
+        isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == flag
+        for node in ast.walk(script)
+    )
+    if writes != 1 or len(assignments) != 1 or getattr(assignments[0], "value", None) is not False:
         raise ValueError("Disable the final comparison before exporting the development bundle")
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":

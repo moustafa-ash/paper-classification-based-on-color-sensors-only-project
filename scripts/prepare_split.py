@@ -18,6 +18,7 @@ from scripts.data_collection.log_scans import (
     collection_session,
     sheet_inventory,
 )
+from scripts.development_data import DEVELOPMENT, MANIFEST, TEST, verify_release_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 TRAIN = "training_scans.csv"
@@ -259,20 +260,21 @@ def prepare(root=ROOT, *, archive=False):
         "rule": "Nearest feasible whole-sheet total after reserving two sheets per class when available. Break ties by squared per-class scan count error. Only new sheets can enter test.",
         "validation": "Known sheets grouped. The 250 unknown IDs use scan-level folds and may be correlated.",
     }
+    outputs = {}
+    for path, table in ((DEVELOPMENT, development), (TEST, test), (MANIFEST, manifest)):
+        payload = table.to_csv(index=False, lineterminator="\n").encode("utf-8")
+        verify_release_bytes(path, payload)
+        outputs[path] = payload
+    report_bytes = (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+
     if archive and not source.exists():
         with source.open("xb") as output:
             output.write(content)
     if hashlib.sha256(source.read_bytes()).hexdigest() != report["source_sha256"]:
         raise ValueError("Source changed during preparation")
-    for table, path in [
-        (development, clean / "development_scans_clean.csv"),
-        (test, clean / "test_scans_clean.csv"),
-        (manifest, audit / "split_manifest.csv"),
-    ]:
-        table.to_csv(path, index=False, lineterminator="\n")
-    (audit / "test_cleaning_audit_log.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
-    )
+    for path, payload in outputs.items():
+        (root / path).write_bytes(payload)
+    (audit / "test_cleaning_audit_log.json").write_bytes(report_bytes)
     return report["split"]
 
 

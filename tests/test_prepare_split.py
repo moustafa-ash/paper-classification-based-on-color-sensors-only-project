@@ -1,9 +1,6 @@
 """Use synthetic collection records only in memory or in a temporary project."""
 import csv
-import hashlib
 import io
-import json
-import shutil
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -121,37 +118,3 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(audit["review_source_rows"]["timestamp_review"], [2, 3])
         self.assertEqual(audit["review_source_rows"]["signature_review"], [1, 3])
 
-    def test_archive_and_replay(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            for name in ["data_raw/training_scans.csv", "data_clean/training_scans_clean.csv",
-                         "audit/cleaning_audit_log.json"]:
-                dest = root / "data" / name
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(split.ROOT / "data" / name, dest)
-            log = root / "local.csv"
-            log.write_bytes(encode(sample()))
-            # Pin this synthetic collection for both archival and replay.
-            digest = hashlib.sha256(log.read_bytes()).hexdigest()
-            self.enterContext(patch.object(split, "FROZEN_BATCH_SHA256", digest))
-            with patch.object(split, "TEST_PATH", log), patch.object(split, "collection_session"), \
-                    patch.object(split, "sheet_inventory"):
-                report = split.prepare(root, archive=True)
-                self.assertEqual((root / "data/data_raw" / split.BATCH).read_bytes(), log.read_bytes())
-                log.write_bytes(encode(sample((1,))))
-                with self.assertRaisesRegex(ValueError, "already exists"):
-                    split.prepare(root, archive=True)
-            manifest = root / "data/audit/split_manifest.csv"
-            first = manifest.read_bytes()
-            self.assertEqual(split.prepare(root), report)
-            self.assertEqual(manifest.read_bytes(), first)
-            audit = json.loads((root / "data/audit/test_cleaning_audit_log.json").read_text())
-            self.assertEqual(audit["row_counts"]["after"], 150)
-            self.assertEqual(len(pd.read_csv(manifest)), 462)
-            exports = pd.concat([pd.read_csv(root / f"data/data_clean/{name}_scans_clean.csv")
-                                 for name in ("development", "test")])
-            self.assertFalse(exports.duplicated(["source_file", "source_row"]).any())
-            replay = exports.loc[exports.source_file == split.BATCH].sort_values("source_row")
-            source = pd.read_csv(root / "data/data_raw" / split.BATCH)
-            pd.testing.assert_frame_equal(replay[source.columns].reset_index(drop=True), source,
-                                          check_dtype=False, check_exact=True)
