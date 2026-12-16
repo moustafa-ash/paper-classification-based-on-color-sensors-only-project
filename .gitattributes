@@ -4,6 +4,7 @@
 /.gitattributes text eol=lf
 /data/data_raw/paper_scans.csv -text whitespace=cr-at-eol
 /data/data_raw/paper_scans_train_*.csv -text whitespace=cr-at-eol
+/data/data_raw/paper_scans_test.csv -text whitespace=cr-at-eol
 /scripts/data_collection/log_scans.py -text
 /arduino/paper_classifier/paper_classifier.ino -text
 /images/hardware/paper-classifier-wiring.png binary
@@ -14,3 +15,7 @@
 /data/audit/cleaning_audit_log.json text eol=lf
 /notebooks/02_clean.ipynb text eol=lf
 /tests/test_cleaning.py text eol=lf
+/notebooks/03_final_eda.ipynb text eol=lf
+/data/data_clean/*_scans_clean.csv text eol=lf
+/data/audit/split_manifest.csv text eol=lf
+/data/audit/test_cleaning_audit_log.json text eol=lf
