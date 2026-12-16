@@ -1,0 +1,66 @@
+{
+  "source_file": "paper_scans_test.csv",
+  "source_sha256": "177e4ecd803822c4c7a7630998ef8019825436297aacdd12e4ea5842634d8e9d",
+  "row_counts": {
+    "before": 219,
+    "after": 219,
+    "excluded": 0
+  },
+  "class_counts": {
+    "white printing paper": 70,
+    "colored craft paper": 47,
+    "black matte paper": 44,
+    "glossy paper": 33,
+    "cardboard": 25
+  },
+  "rules": [
+    "One-based CSV data rows. Trim text, lowercase class/color and uppercase sheet IDs for matching.",
+    "All rows require complete logger fields, consistent classes and offset-aware timestamps.",
+    "Parse all four channels as finite positive float64 Hz without imputation.",
+    "Reject repeated UTC instant plus four readings, including matches to training.",
+    "Retain and flag repeated UTC instants, repeated class/channel signatures and RGB sum / clear outside [0.85, 1.15]."
+  ],
+  "normalized_source_rows": {
+    "class": [],
+    "timestamp": [],
+    "sheet_id": [],
+    "color": []
+  },
+  "review_source_rows": {
+    "physics_ratio_review": [
+      35,
+      45,
+      49,
+      54,
+      55,
+      62,
+      65,
+      94,
+      107,
+      114,
+      180
+    ],
+    "timestamp_review": [],
+    "signature_review": []
+  },
+  "split": {
+    "training_sha256": "7e3abfc7691ca9676952c96ac507b4f63003592df10156264edec8e3a6fb7d13",
+    "seed": 42,
+    "folds": 5,
+    "target_test_fraction": 0.15,
+    "development": 451,
+    "test": 80,
+    "test_fraction": 0.15065913370998116,
+    "new_to_development": 139,
+    "test_sheets_by_class": {
+      "black matte paper": 2,
+      "cardboard": 2,
+      "colored craft paper": 3,
+      "glossy paper": 2,
+      "white printing paper": 2
+    },
+    "under_two_sheets": [],
+    "rule": "Nearest feasible whole-sheet total after reserving two sheets per class when available. Break ties by squared per-class scan count error. Only new sheets can enter test.",
+    "validation": "Known sheets grouped. The 250 unknown IDs use scan-level folds and may be correlated."
+  }
+}
