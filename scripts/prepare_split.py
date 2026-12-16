@@ -1,4 +1,5 @@
 """Clean a completed collection and reserve whole sheets before model selection."""
+
 import argparse
 import csv
 import hashlib
@@ -11,7 +12,11 @@ import numpy as np
 import pandas as pd
 
 from scripts.data_collection.log_scans import (
-    COLUMNS, PAPER_CLASSES, TEST_PATH, collection_session, sheet_inventory,
+    COLUMNS,
+    PAPER_CLASSES,
+    TEST_PATH,
+    collection_session,
+    sheet_inventory,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,12 +31,16 @@ FOLDS = 5
 
 def check_rows(frame, mask, message):
     if mask.any():
-        raise ValueError(f"{message} at source rows {frame.loc[mask, 'source_row'].tolist()}")
+        raise ValueError(
+            f"{message} at source rows {frame.loc[mask, 'source_row'].tolist()}"
+        )
 
 
 def clean_batch(content, training):
     """Keep every valid reading. Stop on ambiguous data instead of dropping records."""
-    records = csv.reader(io.StringIO(content.decode("utf-8-sig"), newline=""), strict=True)
+    records = csv.reader(
+        io.StringIO(content.decode("utf-8-sig"), newline=""), strict=True
+    )
     if tuple(next(records, [])) != COLUMNS:
         raise ValueError("Unexpected test CSV header")
     rows = list(records)
@@ -55,12 +64,22 @@ def clean_batch(content, training):
 
     check_rows(batch, ~batch["class"].isin(PAPER_CLASSES), "Unknown class")
     check_rows(batch, batch.sheet_id.str.contains(r"\s"), "Space in sheet ID")
-    check_rows(batch, batch.sheet_id.isin(training.sheet_id.str.upper()), "Training sheet reused")
-    check_rows(batch, batch.groupby("sheet_id")["class"].transform("nunique") > 1,
-               "Conflicting sheet labels")
+    check_rows(
+        batch,
+        batch.sheet_id.isin(training.sheet_id.str.upper()),
+        "Training sheet reused",
+    )
+    check_rows(
+        batch,
+        batch.groupby("sheet_id")["class"].transform("nunique") > 1,
+        "Conflicting sheet labels",
+    )
     times = pd.to_datetime(batch.timestamp, format="ISO8601", utc=True, errors="coerce")
-    check_rows(batch, times.isna() | ~batch.timestamp.str.contains(r"(?:Z|[+-]\d{2}:\d{2})$"),
-               "Invalid timestamp or missing offset")
+    check_rows(
+        batch,
+        times.isna() | ~batch.timestamp.str.contains(r"(?:Z|[+-]\d{2}:\d{2})$"),
+        "Invalid timestamp or missing offset",
+    )
     for channel in CHANNELS:
         values = pd.to_numeric(batch[channel], errors="coerce").astype("float64")
         check_rows(batch, ~np.isfinite(values) | (values <= 0), f"Invalid {channel}")
@@ -72,9 +91,15 @@ def clean_batch(content, training):
     all_scans["instant"] = instants
 
     def repeated(keys):
-        return all_scans.duplicated(keys, keep=False).iloc[len(training):].reset_index(drop=True)
+        return (
+            all_scans.duplicated(keys, keep=False)
+            .iloc[len(training) :]
+            .reset_index(drop=True)
+        )
 
-    check_rows(batch, repeated(["instant", *CHANNELS]), "Duplicate scan, verify collection")
+    check_rows(
+        batch, repeated(["instant", *CHANNELS]), "Duplicate scan, verify collection"
+    )
     ratio = batch[CHANNELS[:3]].sum(axis=1) / batch.clear_hz
     check_rows(batch, ~np.isfinite(ratio), "Invalid channel ratio")
     flags = {
@@ -82,10 +107,13 @@ def clean_batch(content, training):
         "timestamp_review": repeated(["instant"]),
         "signature_review": repeated(["class", *CHANNELS]),
     }
-    batch["audit_note"] = ["|".join(key for key, mask in flags.items() if mask[i])
-                           or "verified_ok" for i in batch.index]
+    batch["audit_note"] = [
+        "|".join(key for key, mask in flags.items() if mask[i]) or "verified_ok"
+        for i in batch.index
+    ]
     audit = {
-        "source_file": BATCH, "source_sha256": hashlib.sha256(content).hexdigest(),
+        "source_file": BATCH,
+        "source_sha256": hashlib.sha256(content).hexdigest(),
         "row_counts": {"before": len(rows), "after": len(batch), "excluded": 0},
         "class_counts": batch["class"].value_counts().to_dict(),
         "rules": [
@@ -96,7 +124,9 @@ def clean_batch(content, training):
             "Retain and flag repeated UTC instants, repeated class/channel signatures and RGB sum / clear outside [0.85, 1.15].",
         ],
         "normalized_source_rows": changes,
-        "review_source_rows": {key: batch.loc[mask, "source_row"].tolist() for key, mask in flags.items()},
+        "review_source_rows": {
+            key: batch.loc[mask, "source_row"].tolist() for key, mask in flags.items()
+        },
     }
     return batch, audit
 
@@ -150,23 +180,31 @@ def validation_folds(development):
 
 
 def build_split(training, batch):
-    scans = pd.concat([training.assign(source_file=TRAIN), batch.assign(source_file=BATCH)],
-                      ignore_index=True)
+    scans = pd.concat(
+        [training.assign(source_file=TRAIN), batch.assign(source_file=BATCH)],
+        ignore_index=True,
+    )
     manifest = scans[["source_file", "source_row", "class", "sheet_id"]].copy()
     held = manifest.sheet_id.isin(select_test(manifest))
     manifest["partition"] = np.where(held, "test", "development")
     manifest["validation_fold"] = validation_folds(manifest[~held])
     known = manifest[manifest.sheet_id != ""].groupby("sheet_id")
-    if (manifest.duplicated(["source_file", "source_row"]).any()
-            or held.iloc[:len(training)].any() or not held.any()
-            or manifest.loc[~held, "validation_fold"].isna().any()
-            or known.partition.nunique().max() > 1 or known.validation_fold.nunique().max() > 1):
+    if (
+        manifest.duplicated(["source_file", "source_row"]).any()
+        or held.iloc[: len(training)].any()
+        or not held.any()
+        or manifest.loc[~held, "validation_fold"].isna().any()
+        or known.partition.nunique().max() > 1
+        or known.validation_fold.nunique().max() > 1
+    ):
         raise ValueError("Invalid source mapping, sheet overlap or fold assignment")
     return scans[~held], scans[held], manifest
 
 
 def prepare(root=ROOT, *, archive=False):
-    raw, clean, audit = (root / "data" / folder for folder in ("data_raw", "data_clean", "audit"))
+    raw, clean, audit = (
+        root / "data" / folder for folder in ("data_raw", "data_clean", "audit")
+    )
     source = raw / BATCH
     if archive:
         with collection_session():
@@ -182,24 +220,41 @@ def prepare(root=ROOT, *, archive=False):
 
     training_bytes = (clean / "training_scans_clean.csv").read_bytes()
     snapshot_bytes = (raw / TRAIN).read_bytes()
-    training = pd.read_csv(io.BytesIO(training_bytes), keep_default_na=False,
-                           dtype={"sheet_id": str, "color": str})
+    training = pd.read_csv(
+        io.BytesIO(training_bytes),
+        keep_default_na=False,
+        dtype={"sheet_id": str, "color": str},
+    )
     original = pd.read_csv(io.BytesIO(snapshot_bytes), keep_default_na=False)
-    train_audit = json.loads((audit / "cleaning_audit_log.json").read_text(encoding="utf-8"))
+    train_audit = json.loads(
+        (audit / "cleaning_audit_log.json").read_text(encoding="utf-8")
+    )
     digest = hashlib.sha256(snapshot_bytes).hexdigest()
-    if (digest != train_audit["source_sha256"]
-            or hashlib.sha256(training_bytes).hexdigest() != train_audit["clean_sha256"]
-            or training.source_row.tolist() != list(range(1, 313))
-            or not training[list(COLUMNS)].equals(original)):
-        raise ValueError("Training snapshot mismatch. Verify the raw data and rerun notebook 02.")
+    if (
+        digest != train_audit["source_sha256"]
+        or hashlib.sha256(training_bytes).hexdigest() != train_audit["clean_sha256"]
+        or training.source_row.tolist() != list(range(1, 313))
+        or not training[list(COLUMNS)].equals(original)
+    ):
+        raise ValueError(
+            "Training snapshot mismatch. Verify the raw data and rerun notebook 02."
+        )
 
     batch, report = clean_batch(content, training)
     development, test, manifest = build_split(training, batch)
-    sheet_counts = test.groupby("class").sheet_id.nunique().reindex(PAPER_CLASSES, fill_value=0)
+    sheet_counts = (
+        test.groupby("class").sheet_id.nunique().reindex(PAPER_CLASSES, fill_value=0)
+    )
     report["split"] = {
-        "training_sha256": digest, "seed": SEED, "folds": FOLDS, "target_test_fraction": TARGET,
-        "development": len(development), "test": len(test), "test_fraction": len(test) / len(manifest),
-        "new_to_development": len(batch) - len(test), "test_sheets_by_class": sheet_counts.to_dict(),
+        "training_sha256": digest,
+        "seed": SEED,
+        "folds": FOLDS,
+        "target_test_fraction": TARGET,
+        "development": len(development),
+        "test": len(test),
+        "test_fraction": len(test) / len(manifest),
+        "new_to_development": len(batch) - len(test),
+        "test_sheets_by_class": sheet_counts.to_dict(),
         "under_two_sheets": sheet_counts[sheet_counts < 2].index.tolist(),
         "rule": "Nearest feasible whole-sheet total after reserving two sheets per class when available. Break ties by squared per-class scan count error. Only new sheets can enter test.",
         "validation": "Known sheets grouped. The 250 unknown IDs use scan-level folds and may be correlated.",
@@ -209,17 +264,23 @@ def prepare(root=ROOT, *, archive=False):
             output.write(content)
     if hashlib.sha256(source.read_bytes()).hexdigest() != report["source_sha256"]:
         raise ValueError("Source changed during preparation")
-    for table, path in [(development, clean / "development_scans_clean.csv"),
-                        (test, clean / "test_scans_clean.csv"),
-                        (manifest, audit / "split_manifest.csv")]:
+    for table, path in [
+        (development, clean / "development_scans_clean.csv"),
+        (test, clean / "test_scans_clean.csv"),
+        (manifest, audit / "split_manifest.csv"),
+    ]:
         table.to_csv(path, index=False, lineterminator="\n")
     (audit / "test_cleaning_audit_log.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
+        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
+    )
     return report["split"]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", action="store_true",
-                        help="Restore the frozen December 16 archive from the matching local test log.")
+    parser.add_argument(
+        "--archive",
+        action="store_true",
+        help="Restore the frozen December 16 archive from the matching local test log.",
+    )
     print(json.dumps(prepare(archive=parser.parse_args().archive), indent=2))
