@@ -123,22 +123,28 @@ def write_bundle(output, root=ROOT):
         for path in BUNDLE_FILES
     }
     notebook = json.loads(contents[EDA_NOTEBOOK])
-    inputs = next(cell for cell in notebook["cells"] if cell.get("id") == "inputs")
-    script = ast.parse("".join(inputs["source"]))
+    code = [
+        (cell.get("id"), ast.parse("".join(cell["source"])))
+        for cell in notebook["cells"]
+        if cell["cell_type"] == "code"
+    ]
+    inputs = next(tree for cell_id, tree in code if cell_id == "inputs")
     flag = "FINAL_EVALUATION_COMPLETE"
-    assignments = [
-        node.value
-        for node in script.body
-        if isinstance(node, ast.Assign)
+    disabled = any(
+        isinstance(node, ast.Assign)
         and len(node.targets) == 1
         and isinstance(node.targets[0], ast.Name)
         and node.targets[0].id == flag
-    ]
+        and isinstance(node.value, ast.Constant)
+        and node.value.value is False
+        for node in inputs.body
+    )
     writes = sum(
         isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == flag
-        for node in ast.walk(script)
+        for _, tree in code
+        for node in ast.walk(tree)
     )
-    if writes != 1 or len(assignments) != 1 or getattr(assignments[0], "value", None) is not False:
+    if not disabled or writes != 1:
         raise ValueError("Disable the final comparison before exporting the development bundle")
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":

@@ -117,4 +117,3 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(audit["review_source_rows"]["physics_ratio_review"], [1, 3])
         self.assertEqual(audit["review_source_rows"]["timestamp_review"], [2, 3])
         self.assertEqual(audit["review_source_rows"]["signature_review"], [1, 3])
-

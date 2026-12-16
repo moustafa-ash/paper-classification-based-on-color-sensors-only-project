@@ -1,6 +1,7 @@
 """Check the frozen loader and EDA with the held-out data withheld."""
 
 from hashlib import sha256
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -82,6 +83,15 @@ assert scope["FINAL_EVALUATION_COMPLETE"] is False
             b"FINAL_EVALUATION_COMPLETE = False",
             b"FINAL_EVALUATION_COMPLETE = False\\nFINAL_EVALUATION_COMPLETE = True",
         ))
+        with self.assertRaisesRegex(ValueError, "Disable the final comparison"):
+            release.write_bundle(self.root / "development.zip", self.root)
+
+    def test_bundle_rejects_a_later_cell_enabling_comparison(self):
+        notebook = self.root / release.EDA_NOTEBOOK
+        content = json.loads(notebook.read_bytes())
+        comparison = next(cell for cell in content["cells"] if cell.get("id") == "heldout")
+        comparison["source"].insert(0, "FINAL_EVALUATION_COMPLETE = True\n")
+        notebook.write_text(json.dumps(content), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Disable the final comparison"):
             release.write_bundle(self.root / "development.zip", self.root)
 
