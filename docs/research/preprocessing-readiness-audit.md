@@ -40,5 +40,14 @@ Baseline size was 734 Python script lines and 652 notebook code lines. The scrip
 
 ## Remediation and re-audit
 
-Pending.
+The first repair round addressed F01–F09. The new tests reproduced the original behaviors before the fixes. After repair, all 29 tests passed. A separate check with an intentionally broken packaged loader passed the old test and failed the new isolated-process test.
+
+### First re-audit findings
+
+The independent re-audit reran the full suite and reviewed the publication guard, bundle contents and startup, firmware protocol, notebooks, data files, docs and repair diff. The data checks reproduced the baseline counts, hashes, sheet grouping and EDA summaries. Two findings remained before the next repair round.
+
+| ID | Severity and location | Reproduction, cause and impact | Smallest correction and closure check |
+| --- | --- | --- | --- |
+| F10 | P2 · `scripts/development_data.py`, bundle guard | Set the final evaluation switch to true at the start of the later comparison cell and keep the input switch false. The packager accepts the notebook. Execution from an isolated bundle then fails on the missing test export. The guard counts writes only in the input cell. | Count writes to the switch across all code cells and retain the requirement for one direct false assignment in the input cell. Verify a later reassignment is refused and default bundle execution succeeds. |
+| F11 | P3 · `tests/test_prepare_split.py`, end of file | `git diff --check` detects a trailing blank line left by test consolidation and returns a failure. | Remove the blank line and rerun the diff check. |
 
