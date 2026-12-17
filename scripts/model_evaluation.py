@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from io import BytesIO
 import itertools
 import json
+import os
 import platform
 import subprocess
 import time
@@ -27,7 +29,8 @@ from sklearn.pipeline import Pipeline
 
 from scripts.augmentation import prepare_fold, _get_class_weights, _apply_smote
 from scripts.development_data import (
-    CHANNELS, DEVELOPMENT, MANIFEST, TEST, ROOT, load_development,
+    CHANNELS, DEVELOPMENT, MANIFEST, TEST, ROOT, FROZEN_SHA256, MANIFEST_COLUMNS,
+    load_development, load_final_test, read_csv, validate_manifest, verified_bytes,
 )
 from scripts.model_selection import create_model, SHORTLIST_CONFIGS
 from scripts.preprocessing import build_preprocessor, preprocess_fold
@@ -40,6 +43,8 @@ LABELS = ["black matte paper", "cardboard", "colored craft paper",
           "glossy paper", "white printing paper"]
 TUNING_DIR = Path("results/hyperparameter_tuning")
 EVALUATION_DIR = Path("results/evaluation")
+ATTEMPT = "independent_evaluation_started.json"
+RUN = "evaluation_run.json"
 MODEL_PATH = Path("models/jana_selected_pipeline.joblib")
 METADATA_PATH = Path("models/jana_selected_pipeline.json")
 SHORTLIST_PATH = Path("results/model_selection/shortlisted_models.csv")
@@ -109,11 +114,12 @@ def json_default(value):
 def write_json(path: Path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True,
-                               default=json_default, allow_nan=False) + "\n")
+                               default=json_default, allow_nan=False) + "\n",
+                    encoding="utf-8", newline="\n")
 
 
 def read_json(path: Path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def git_head(repo: Path) -> str:
@@ -123,7 +129,7 @@ def git_head(repo: Path) -> str:
 
 def environment():
     packages = ["numpy", "pandas", "matplotlib", "scikit-learn",
-                "imbalanced-learn", "ipykernel", "joblib"]
+                "imbalanced-learn", "ipykernel", "joblib", "scipy", "threadpoolctl"]
     return {"python": platform.python_version(), "platform": platform.platform(),
             "dependencies": {name: version(name) for name in packages}}
 
@@ -297,14 +303,16 @@ def source_hashes(repo):
     files = [SHORTLIST_PATH, Path("scripts/model_evaluation.py"),
              Path("scripts/model_selection.py"), Path("scripts/preprocessing.py"),
              Path("scripts/augmentation.py"), Path("scripts/development_data.py")]
-    return {str(p): digest(repo/p) for p in files}
+    return {p.as_posix(): hashlib.sha256((repo/p).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            for p in files}
 
 
-def run_tuning(bundle_root, repo=ROOT):
+def run_tuning(bundle_root, repo=ROOT, *, output_root=None):
     repo, bundle_root = Path(repo).resolve(), Path(bundle_root).resolve()
     development, _ = load_bundle(bundle_root)
-    out = repo/TUNING_DIR
-    if (out/"tuning_run.json").exists() or (repo/MODEL_PATH).exists():
+    output_root = Path(output_root or repo).resolve()
+    out = output_root/TUNING_DIR
+    if (out/"tuning_run.json").exists() or (output_root/MODEL_PATH).exists():
         raise FileExistsError("Existing tuning lock/model: use recorded results, not a new selection.")
     out.mkdir(parents=True, exist_ok=True)
     candidates = load_shortlist(repo)
@@ -344,8 +352,8 @@ def run_tuning(bundle_root, repo=ROOT):
             experiment_rows.append(row)
             valid.append((row, report, matrix))
         if not valid or not any(row["baseline_trial"] for row, _, _ in valid):
-            pd.DataFrame(experiment_rows).to_csv(out/"tuning_experiments.csv", index=False)
-            pd.DataFrame(fold_rows).to_csv(out/"tuning_fold_metrics.csv", index=False)
+            pd.DataFrame(experiment_rows).to_csv(out/"tuning_experiments.csv", index=False, lineterminator="\n")
+            pd.DataFrame(fold_rows).to_csv(out/"tuning_fold_metrics.csv", index=False, lineterminator="\n")
             write_json(out/"failed_trials.json", failed)
             raise RuntimeError(f"{candidate.candidate_id}: missing valid baseline or trials; selection aborted.")
         ranked = rank_frame(pd.DataFrame([row for row, _, _ in valid]))
@@ -378,18 +386,19 @@ def run_tuning(bundle_root, repo=ROOT):
                     manifest_sha256=digest(bundle_root/MANIFEST),
                     starting_git_commit=git_head(repo), limitations=LIMITATIONS,
                     selection_rationale=f"Rank 1 of six candidates by predefined validation rule; mean Macro F1 {winner['mean_macro_f1']:.6f}, SD {winner['std_macro_f1']:.6f}, glossy recall {winner['mean_glossy_recall']:.6f}.")
-    experiments.to_csv(out/"tuning_experiments.csv", index=False)
-    folds.to_csv(out/"tuning_fold_metrics.csv", index=False)
-    comparison.to_csv(out/"baseline_vs_tuned.csv", index=False)
-    pd.DataFrame(per_class_rows).to_csv(out/"tuning_fold_class_metrics.csv", index=False)
-    pd.DataFrame(confusion_rows).to_csv(out/"tuning_fold_confusion_matrices.csv", index=False)
-    pd.DataFrame(best_reports).to_csv(out/"tuned_oof_class_metrics.csv", index=False)
-    pd.DataFrame(best_matrices).to_csv(out/"tuned_oof_confusion_matrices.csv", index=False)
+    experiments.to_csv(out/"tuning_experiments.csv", index=False, lineterminator="\n")
+    folds.to_csv(out/"tuning_fold_metrics.csv", index=False, lineterminator="\n")
+    comparison.to_csv(out/"baseline_vs_tuned.csv", index=False, lineterminator="\n")
+    pd.DataFrame(per_class_rows).to_csv(out/"tuning_fold_class_metrics.csv", index=False, lineterminator="\n")
+    pd.DataFrame(confusion_rows).to_csv(out/"tuning_fold_confusion_matrices.csv", index=False, lineterminator="\n")
+    pd.DataFrame(best_reports).to_csv(out/"tuned_oof_class_metrics.csv", index=False, lineterminator="\n")
+    pd.DataFrame(best_matrices).to_csv(out/"tuned_oof_confusion_matrices.csv", index=False, lineterminator="\n")
     write_json(out/"best_hyperparameters.json",
                {r["candidate_id"]: json.loads(r["parameters"]) for r in best_rows})
     write_json(out/"selected_pipeline.json", selected)
     write_json(out/"failed_trials.json", failed)
-    create_tuning_figures(repo)
+    from scripts.tuning_figures import main as create_tuning_figures
+    create_tuning_figures(output_root)
     write_json(out/"tuning_run.json", {
         "author": AUTHOR, "dataset_version": DATASET_VERSION, "development_samples": 451,
         "independent_test_samples_used": 0, "frozen_fold_counts": FOLD_COUNTS,
@@ -431,11 +440,12 @@ def prepare_full_training(development, candidate):
     return X, y, weights, provenance
 
 
-def refit_selected(bundle_root, repo=ROOT):
+def refit_selected(bundle_root, repo=ROOT, *, output_root=None):
     repo, bundle_root = Path(repo).resolve(), Path(bundle_root).resolve()
-    if (repo/MODEL_PATH).exists() or (repo/METADATA_PATH).exists():
+    output_root = Path(output_root or repo).resolve()
+    if (output_root/MODEL_PATH).exists() or (output_root/METADATA_PATH).exists():
         raise FileExistsError("Locked model already exists; do not retrain after selection.")
-    tuning = repo/TUNING_DIR
+    tuning = output_root/TUNING_DIR
     run, selected = read_json(tuning/"tuning_run.json"), read_json(tuning/"selected_pipeline.json")
     if digest(tuning/"selected_pipeline.json") != run["selected_pipeline_sha256"]:
         raise ValueError("Selection record has changed after tuning.")
@@ -454,7 +464,7 @@ def refit_selected(bundle_root, repo=ROOT):
     classifier = fit_classifier(make_model(candidate, selected["parameters"], weights),
                                 candidate, transformed, y, weights)
     model = Pipeline([("preprocessing", preprocessor), ("classifier", classifier)])
-    model_path = repo/MODEL_PATH
+    model_path = output_root/MODEL_PATH
     model_path.parent.mkdir(parents=True, exist_ok=True)
     sample = development[CHANNELS].iloc[:5]
     expected = model.predict(sample)
@@ -464,7 +474,7 @@ def refit_selected(bundle_root, repo=ROOT):
     if not np.array_equal(expected, actual) or not set(actual).issubset(LABELS):
         raise RuntimeError("Serialized inference pipeline is not reproducible.")
     if provenance is not None:
-        provenance.to_csv(tuning/"final_refit_augmentation_provenance.csv", index=False)
+        provenance.to_csv(tuning/"final_refit_augmentation_provenance.csv", index=False, lineterminator="\n")
     meta = {"author": AUTHOR, "dataset_version": DATASET_VERSION,
             "selected_pipeline_sha256": digest(tuning/"selected_pipeline.json"),
             "model_sha256": digest(model_path), "selected_configuration": selected,
@@ -474,44 +484,86 @@ def refit_selected(bundle_root, repo=ROOT):
             "total_training_samples": len(y), "class_weights": weights,
             "serialization_verified": True, "independent_test_samples_used": 0,
             "environment": environment(), "source_sha256": source_hashes(repo)}
-    write_json(repo/METADATA_PATH, meta)
+    write_json(output_root/METADATA_PATH, meta)
     return meta
 
 
-def load_locked_model(repo=ROOT):
+def verify_model_lock(repo=ROOT):
+    """Verify release bytes and the dependencies used by the serialized pipeline."""
     repo = Path(repo).resolve()
     meta = read_json(repo/METADATA_PATH)
-    locked = repo/TUNING_DIR/"selected_pipeline.json"
-    if digest(locked) != meta["selected_pipeline_sha256"] or digest(repo/MODEL_PATH) != meta["model_sha256"]:
+    selection = (repo/TUNING_DIR/"selected_pipeline.json").read_bytes().replace(b"\r\n", b"\n")
+    model_bytes = (repo/MODEL_PATH).read_bytes()
+    if (hashlib.sha256(selection).hexdigest() != meta["selected_pipeline_sha256"] or
+            hashlib.sha256(model_bytes).hexdigest() != meta["model_sha256"]):
         raise ValueError("Locked model or selection hash mismatch.")
-    if meta["selected_configuration"] != read_json(locked):
+    if meta["selected_configuration"] != json.loads(selection):
         raise ValueError("Model metadata disagrees with the locked selection.")
-    return joblib.load(repo/MODEL_PATH), meta
+    # The serialized feature transformer resolves this code at inference time.
+    hashes = source_hashes(repo)
+    for path in ("scripts/preprocessing.py", "scripts/development_data.py"):
+        if hashes[path] != meta["source_sha256"][path]:
+            raise ValueError(f"Locked inference source mismatch: {path}")
+    pins = dict(line.strip().split("==", 1)
+                for line in (repo/"requirements-augmentation.txt").read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#"))
+    for name, expected in (pins | meta["environment"]["dependencies"]).items():
+        if version(name) != expected:
+            raise ValueError(f"Locked dependency mismatch: {name}")
+    return model_bytes, meta
+
+
+def evaluation_directory(owner_root):
+    """Keep a single record for this frozen split, shared by all code checkouts."""
+    return Path(owner_root).resolve()/".paper-evaluation"/FROZEN_SHA256[MANIFEST]
 
 
 def evaluate_independent(owner_root, approval_file, repo=ROOT):
-    """Owner-only one-shot evaluation. A separate approval record is mandatory."""
+    """Evaluate once from the designated custodian directory."""
     repo, owner_root = Path(repo).resolve(), Path(owner_root).resolve()
-    model, meta = load_locked_model(repo)
     approval = read_json(Path(approval_file))
-    if (approval.get("authorized_by") != "Moustafa Mohamed" or
-            approval.get("approved") is not True or
-            not str(approval.get("evaluation_owner", "")).strip() or
-            approval.get("model_sha256") != meta["model_sha256"] or
-            approval.get("selected_pipeline_sha256") != meta["selected_pipeline_sha256"] or
-            not str(approval.get("approval_reference", "")).strip()):
-        raise PermissionError("Explicit project-lead approval for this exact locked artifact is required.")
-    out = repo/EVALUATION_DIR
-    out.mkdir(parents=True, exist_ok=True)
-    # Exclusive marker before any held-out sensor values are accessed.
-    # A failed attempt remains recorded and requires owner review, not a rerun.
-    with (out/"independent_evaluation_started.json").open("x") as stream:
-        json.dump({"approval": approval, "model_sha256": meta["model_sha256"]}, stream, indent=2)
-    from scripts.development_data import load_final_test, verified_bytes, read_csv, validate_manifest, MANIFEST_COLUMNS
-    manifest = read_csv(verified_bytes(owner_root, MANIFEST), MANIFEST_COLUMNS)
+    if (not isinstance(approval, dict) or approval.get("approved") is not True or
+            approval.get("authorized_by") != "Moustafa Mohamed" or
+            any(not isinstance(approval.get(key), str) or not approval[key].strip()
+                for key in ("evaluation_owner", "approval_reference", "code_commit",
+                            "model_sha256", "selected_pipeline_sha256"))):
+        raise PermissionError("Explicit project-lead approval is required.")
+    commit = git_head(repo)
+    if approval["code_commit"] != commit:
+        raise PermissionError("Evaluation code differs from the approved revision.")
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "scripts",
+                       "requirements-augmentation.txt", str(METADATA_PATH)],
+                      cwd=repo, check=False).returncode:
+        raise ValueError("Evaluation requires the approved checkout with unmodified source.")
+    model_bytes, meta = verify_model_lock(repo)
+    if any(approval[key] != meta[key]
+           for key in ("model_sha256", "selected_pipeline_sha256")):
+        raise PermissionError("Approval does not match the locked artifact.")
+
+    out = evaluation_directory(owner_root)
+    if any(path.exists() for path in (out/ATTEMPT, out/RUN, repo/EVALUATION_DIR/ATTEMPT,
+                                      owner_root/EVALUATION_DIR/ATTEMPT)):
+        raise FileExistsError("This frozen split already has an evaluation record.")
+    manifest_bytes = verified_bytes(owner_root, MANIFEST)
+    manifest = read_csv(manifest_bytes, MANIFEST_COLUMNS)
     validate_manifest(manifest)
-    if digest(owner_root/MANIFEST) != meta["selected_configuration"]["manifest_sha256"]:
+    manifest_hash = hashlib.sha256(manifest_bytes).hexdigest()
+    if manifest_hash != meta["selected_configuration"]["manifest_sha256"]:
         raise ValueError("Owner manifest differs from the locked development manifest.")
+    if not (owner_root/TEST).is_file():
+        raise FileNotFoundError("The custodian's frozen test export is missing.")
+    model = joblib.load(BytesIO(model_bytes))
+    record = {key: approval[key] for key in ("authorized_by", "evaluation_owner",
+                                             "approval_reference", "code_commit",
+                                             "model_sha256", "selected_pipeline_sha256")}
+    record.update(dataset_version=DATASET_VERSION, manifest_sha256=manifest_hash,
+                  test_sha256=FROZEN_SHA256[TEST], environment=environment())
+    out.mkdir(parents=True, exist_ok=True)
+    # Exclusive creation prevents a second checkout from reading the same split.
+    with (out/ATTEMPT).open("x", encoding="utf-8") as stream:
+        json.dump(record, stream, indent=2)
+        stream.flush()
+        os.fsync(stream.fileno())
     test = load_final_test(owner_root, manifest)
     if len(test) != 80 or test.sheet_id.nunique() != 11 or sorted(test["class"].unique()) != LABELS:
         raise ValueError("Unexpected independent evaluation partition.")
@@ -522,22 +574,22 @@ def evaluate_independent(owner_root, approval_file, repo=ROOT):
               "development_validation": {k: v for k, v in meta["selected_configuration"].items()
                                          if k.startswith("mean_") or k.startswith("std_")},
               "limitations": LIMITATIONS}
-    write_json(out/"final_test_metrics.json", result)
-    pd.DataFrame(class_rows(report)).to_csv(out/"final_classification_report.csv", index=False)
-    pd.DataFrame(matrix, index=LABELS, columns=LABELS).rename_axis("actual").to_csv(out/"final_confusion_matrix.csv")
+    result["selected_pipeline_sha256"] = meta["selected_pipeline_sha256"]
+    pd.DataFrame(class_rows(report)).to_csv(out/"final_classification_report.csv", index=False, lineterminator="\n")
+    pd.DataFrame(matrix, index=LABELS, columns=LABELS).rename_axis("actual").to_csv(out/"final_confusion_matrix.csv", lineterminator="\n")
     by_sheet = test[["sheet_id", "class"]].copy()
     by_sheet["correct"] = prediction == test["class"].to_numpy()
     sheets = by_sheet.groupby(["sheet_id", "class"], as_index=False).agg(
         scans=("correct", "size"), correct_scans=("correct", "sum"), scan_accuracy=("correct", "mean"))
-    sheets.to_csv(out/"sheet_level_results.csv", index=False)
+    sheets.to_csv(out/"sheet_level_results.csv", index=False, lineterminator="\n")
     result["mean_sheet_accuracy"] = float(sheets.scan_accuracy.mean())
     write_json(out/"final_test_metrics.json", result)
-    create_evaluation_figures(repo)
-    write_json(out/"evaluation_run.json", {"author": AUTHOR, "approval": approval,
-        "model_sha256": meta["model_sha256"], "selected_pipeline_sha256": meta["selected_pipeline_sha256"],
-        "dataset_version": DATASET_VERSION, "test_sha256": digest(owner_root/TEST),
-        "test_samples": 80, "test_sheets": 11, "environment": environment(),
-        "source_sha256": source_hashes(repo), "limitations": LIMITATIONS})
+    create_evaluation_figures(out)
+    write_json(out/"evaluation_run.tmp", {
+        **record, "test_samples": 80, "test_sheets": 11,
+        "source_sha256": source_hashes(repo), "limitations": LIMITATIONS,
+    })
+    (out/"evaluation_run.tmp").replace(out/RUN)
     return result
 
 
@@ -548,57 +600,8 @@ def save_figure(fig, repo, name):
     fig.savefig(folder/f"{name}.pdf", bbox_inches="tight")
 
 
-def create_tuning_figures(repo=ROOT):
+def create_evaluation_figures(out):
     import matplotlib.pyplot as plt
-    repo = Path(repo)
-    out = repo/TUNING_DIR
-    comparison = pd.read_csv(out/"baseline_vs_tuned.csv")
-    experiments = pd.read_csv(out/"tuning_experiments.csv")
-    folds = pd.read_csv(out/"tuning_fold_metrics.csv")
-    reports = pd.read_csv(out/"tuned_oof_class_metrics.csv")
-    names = [f"{r.candidate_id} {r.model}\n{r.feature_set} / {r.strategy}" for r in comparison.itertuples()]
-    with plt.rc_context({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False}):
-        fig, ax = plt.subplots(figsize=(9, 5.5), layout="constrained")
-        y = np.arange(len(names))
-        ax.barh(y-.18, comparison.baseline_macro_f1, .35, label="Farida baseline", color="#A7B6C4")
-        ax.barh(y+.18, comparison.mean_macro_f1, .35, label="Tuned", color="#156B89")
-        ax.set(yticks=y, yticklabels=names, xlim=(0, 1), xlabel="Mean validation Macro F1", title="Baseline versus tuned candidates")
-        ax.invert_yaxis(); ax.legend(loc="lower right")
-        save_figure(fig, repo, "07_baseline_vs_tuned"); plt.close(fig)
-
-        fig, ax = plt.subplots(figsize=(9, 4.7), layout="constrained")
-        for i, row in enumerate(comparison.itertuples()):
-            values = experiments.loc[(experiments.candidate_id == row.candidate_id) & (experiments.status == "ok"), "mean_macro_f1"]
-            jitter = np.linspace(-.13, .13, len(values))
-            ax.scatter(np.full(len(values), i)+jitter, values, color="#7DA4B5", alpha=.7, s=20)
-            ax.scatter(i, row.mean_macro_f1, marker="D", color="#C15B27", s=46)
-        ax.set(xticks=range(len(names)), xticklabels=comparison.candidate_id, ylabel="Mean validation Macro F1",
-               title="Hyperparameter search: successful trials (diamond = selected trial)", ylim=(0,1))
-        save_figure(fig, repo, "07_hyperparameter_search"); plt.close(fig)
-
-        fig, ax = plt.subplots(figsize=(8.8, 4.8), layout="constrained")
-        for row in comparison.itertuples():
-            points = folds.loc[(folds.trial_id == row.trial_id) & (folds.status == "ok")].sort_values("fold")
-            ax.plot(points.fold, points.macro_f1, marker="o", label=row.candidate_id)
-        ax.set(xticks=list(FOLD_COUNTS), ylim=(0,1), xlabel="Frozen validation fold", ylabel="Macro F1",
-               title="Fold-to-fold consistency of tuned candidates")
-        ax.legend(ncols=3)
-        save_figure(fig, repo, "07_validation_fold_consistency"); plt.close(fig)
-
-        selected = reports.loc[reports.candidate_id.eq(comparison.iloc[0].candidate_id)]
-        fig, ax = plt.subplots(figsize=(9, 4.7), layout="constrained")
-        x = np.arange(len(selected))
-        for k, (metric, color) in enumerate([("precision","#7DA4B5"),("recall","#156B89"),("f1-score","#C15B27")]):
-            ax.bar(x+(k-1)*.24, selected[metric], .23, label=metric, color=color)
-        ax.set(xticks=x, xticklabels=[label.replace(" paper","\npaper") for label in selected["class"]],
-               ylim=(0,1), ylabel="Score", title="Selected pipeline: pooled real out-of-fold class metrics")
-        ax.legend()
-        save_figure(fig, repo, "07_selected_per_class_metrics"); plt.close(fig)
-
-
-def create_evaluation_figures(repo=ROOT):
-    import matplotlib.pyplot as plt
-    repo = Path(repo); out = repo/EVALUATION_DIR
     result = read_json(out/"final_test_metrics.json")
     matrix = pd.read_csv(out/"final_confusion_matrix.csv", index_col=0).to_numpy()
     fig, ax = plt.subplots(figsize=(7, 6), layout="constrained")
@@ -609,7 +612,7 @@ def create_evaluation_figures(repo=ROOT):
     ax.set(xticks=range(5), yticks=range(5), xticklabels=LABELS, yticklabels=LABELS,
            xlabel="Predicted class", ylabel="Actual class", title="Independent test confusion matrix (80 scans)")
     ax.tick_params(axis="x", rotation=30); fig.colorbar(image, ax=ax)
-    save_figure(fig, repo, "08_independent_confusion_matrix"); plt.close(fig)
+    save_figure(fig, out, "08_independent_confusion_matrix"); plt.close(fig)
     fig, ax = plt.subplots(figsize=(7, 4.5), layout="constrained")
     metrics = ["accuracy", "macro_f1", "macro_precision", "macro_recall"]
     x = np.arange(len(metrics))
@@ -618,7 +621,7 @@ def create_evaluation_figures(repo=ROOT):
     ax.set(xticks=x, xticklabels=["Accuracy","Macro F1","Macro precision","Macro recall"],
            ylim=(0,1), ylabel="Score", title="Development selection estimates versus independent evaluation")
     ax.legend()
-    save_figure(fig, repo, "08_development_vs_independent"); plt.close(fig)
+    save_figure(fig, out, "08_development_vs_independent"); plt.close(fig)
 
 
 def main():
@@ -627,14 +630,19 @@ def main():
     for name in ("tune", "refit"):
         command = commands.add_parser(name)
         command.add_argument("--development-root", required=True, type=Path)
+        command.add_argument("--output-root", type=Path)
+    commands.add_parser("verify-lock")
     evaluation = commands.add_parser("evaluate-owner")
     evaluation.add_argument("--owner-root", required=True, type=Path)
     evaluation.add_argument("--approval-file", required=True, type=Path)
     args = parser.parse_args()
     if args.command == "tune":
-        print(run_tuning(args.development_root).to_string(index=False))
+        print(run_tuning(args.development_root, output_root=args.output_root).to_string(index=False))
     elif args.command == "refit":
-        print(json.dumps(refit_selected(args.development_root), indent=2, default=json_default))
+        print(json.dumps(refit_selected(args.development_root, output_root=args.output_root), indent=2, default=json_default))
+    elif args.command == "verify-lock":
+        _, metadata = verify_model_lock()
+        print(json.dumps(metadata, indent=2))
     else:
         print(json.dumps(evaluate_independent(args.owner_root, args.approval_file), indent=2))
 

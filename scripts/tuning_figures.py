@@ -12,21 +12,22 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT/"results/hyperparameter_tuning"
-FIGURES = ROOT/"images/figures"
 COLORS = {"baseline":"#A7B6C4", "tuned":"#156B89", "accent":"#C15B27"}
 
 
-def main():
-    comparison = pd.read_csv(RESULTS/"baseline_vs_tuned.csv")
-    experiments = pd.read_csv(RESULTS/"tuning_experiments.csv")
-    folds = pd.read_csv(RESULTS/"tuning_fold_metrics.csv")
-    reports = pd.read_csv(RESULTS/"tuned_oof_class_metrics.csv")
+def main(root=ROOT):
+    results = Path(root)/"results/hyperparameter_tuning"
+    figures = Path(root)/"images/figures"
+    figures.mkdir(parents=True, exist_ok=True)
+    comparison = pd.read_csv(results/"baseline_vs_tuned.csv")
+    experiments = pd.read_csv(results/"tuning_experiments.csv")
+    folds = pd.read_csv(results/"tuning_fold_metrics.csv")
+    reports = pd.read_csv(results/"tuned_oof_class_metrics.csv")
     stems = []
 
     def save(fig, stem):
         for suffix in ("png","pdf"):
-            fig.savefig(FIGURES/f"{stem}.{suffix}", dpi=300, bbox_inches="tight",
+            fig.savefig(figures/f"{stem}.{suffix}", dpi=300, bbox_inches="tight",
                         facecolor="white")
         stems.append(stem)
         plt.close(fig)
@@ -58,7 +59,7 @@ def main():
         low=float(experiments.loc[experiments.status=="ok","mean_macro_f1"].min())
         ax.set(xticks=range(len(labels)),xticklabels=comparison.candidate_id,
                ylabel="Mean validation Macro F1 (zoomed scale)",
-               ylim=(max(0,np.floor((low-.02)*20)/20),.82))
+               ylim=(max(0,np.floor((low-.02)*20)/20), max(.82, comparison.mean_macro_f1.max() + .02)))
         ax.set_title("Hyperparameter search: 24 trials per candidate",loc="left",fontweight="bold",pad=24)
         ax.text(0,1.025,"Diamond marks the best trial for each candidate",transform=ax.transAxes,fontsize=9)
         ax.grid(axis="y",alpha=.17); ax.set_axisbelow(True)
@@ -71,7 +72,7 @@ def main():
             pts=folds.loc[(folds.trial_id==r.trial_id)&(folds.status=="ok")].sort_values("fold")
             ax.plot(pts.fold,pts.macro_f1,marker=symbols[i],color=palette[i],label=r.candidate_id,
                     linewidth=2 if i==0 else 1.25,linestyle="-" if i==0 else "--")
-        ax.set(xticks=[1,2,3,4,5],ylim=(.6,.9),xlabel="Frozen validation fold",
+        ax.set(xticks=[1,2,3,4,5],ylim=(min(.6, folds.loc[folds.trial_id.isin(comparison.trial_id), "macro_f1"].min() - .02), max(.9, folds.loc[folds.trial_id.isin(comparison.trial_id), "macro_f1"].max() + .02)),xlabel="Frozen validation fold",
                ylabel="Macro F1 (zoomed scale)")
         ax.set_title("Fold-to-fold consistency of tuned candidates",loc="left",fontweight="bold",pad=38)
         ax.legend(loc="upper center",bbox_to_anchor=(.5,1.07),ncols=6,frameon=False)
@@ -98,12 +99,12 @@ def main():
     inputs=["baseline_vs_tuned.csv","tuning_experiments.csv","tuning_fold_metrics.csv","tuned_oof_class_metrics.csv"]
     provenance={"purpose":"Presentation-only refinement of four existing 07 figures",
                 "source_sha256":digest(Path(__file__)),
-                "input_sha256":{name:digest(RESULTS/name) for name in inputs},
-                "selected_pipeline_sha256":digest(RESULTS/"selected_pipeline.json"),
-                "output_sha256":{f"{stem}.{ext}":digest(FIGURES/f"{stem}.{ext}")
+                "input_sha256":{name:digest(results/name) for name in inputs},
+                "selected_pipeline_sha256":digest(results/"selected_pipeline.json"),
+                "output_sha256":{f"{stem}.{ext}":digest(figures/f"{stem}.{ext}")
                                  for stem in stems for ext in ("png","pdf")},
                 "independent_test_samples_used":0}
-    (RESULTS/"figure_refinement_run.json").write_text(json.dumps(provenance,indent=2)+"\n")
+    (results/"figure_refinement_run.json").write_text(json.dumps(provenance,indent=2)+"\n")
 
 
 if __name__=="__main__":

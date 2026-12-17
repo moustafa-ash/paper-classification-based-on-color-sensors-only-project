@@ -60,3 +60,18 @@ Run record: [model_selection_run.json](../../results/model_selection/model_selec
 
 These results are development-validation estimates. No
 independent test measurements were used during model selection.
+
+## Hyperparameter tuning
+
+Source: [07_Hyperparameter_Tuning.ipynb](../../notebooks/07_Hyperparameter_Tuning.ipynb).
+Dataset: December 16, 2026 frozen development partition, 451 real scans.
+The [reference tuning run](../../results/hyperparameter_tuning/tuning_run.json)
+and [figure hashes](../../results/hyperparameter_tuning/figure_refinement_run.json)
+are recorded in commit `2533ef1d7fc43c7c9ef19cbf81dd5e6872f7232b`.
+
+| Caption | Files |
+| --- | --- |
+| Mean five-fold development macro F1 for the original and best tuned trial for each candidate. | [PNG](../../images/figures/07_baseline_vs_tuned.png) · [PDF](../../images/figures/07_baseline_vs_tuned.pdf) |
+| Successful tuning trials by candidate. Diamonds mark the best trial per candidate. | [PNG](../../images/figures/07_hyperparameter_search.png) · [PDF](../../images/figures/07_hyperparameter_search.pdf) |
+| Macro F1 on each frozen development fold for each candidate’s best trial. | [PNG](../../images/figures/07_validation_fold_consistency.png) · [PDF](../../images/figures/07_validation_fold_consistency.pdf) |
+| Pooled out-of-fold precision, recall and F1 for the selected pipeline. | [PNG](../../images/figures/07_selected_per_class_metrics.png) · [PDF](../../images/figures/07_selected_per_class_metrics.pdf) |

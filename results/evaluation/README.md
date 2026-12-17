@@ -9,3 +9,6 @@ opened or scored by this modeling contribution. No independent results exist
 yet. Follow `docs/research/jana-tuning-and-evaluation.md` for the authorized
 owner-only command and matching approval record. Do not fabricate metrics or
 retrain the selected model using independent test readings.
+
+The designated custodian keeps the attempt record and outputs under
+`.paper-evaluation/<manifest-sha256>/` in the custodian directory.

@@ -20,3 +20,10 @@
 /data/data_clean/*_scans_clean.csv text eol=lf
 /data/audit/split_manifest.csv text eol=lf
 /data/audit/test_cleaning_audit_log.json text eol=lf
+
+# Preserve byte hashes for the locked evaluation release and figure inputs.
+/scripts/*.py text eol=lf
+/results/model_selection/*.csv text eol=lf
+/results/hyperparameter_tuning/*.csv text eol=lf
+/results/hyperparameter_tuning/*.json text eol=lf
+/models/*.joblib binary

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import joblib
 import numpy as np
@@ -12,11 +12,12 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 
 from scripts.augmentation import prepare_fold, _get_class_weights
-from scripts.development_data import CHANNELS, ROOT, TEST
+from scripts.development_data import CHANNELS, MANIFEST, ROOT, TEST, FROZEN_SHA256
 from scripts.model_evaluation import (
     FOLD_COUNTS, LABELS, SEARCH_SPACES, Candidate, evaluate_fold, load_bundle,
     load_shortlist, make_model, metric_payload, prepare_full_training, rank_frame,
     trial_parameters, summarize_folds, fit_classifier, evaluate_independent,
+    evaluation_directory, verify_model_lock, ATTEMPT, RUN,
 )
 from scripts.preprocessing import build_preprocessor, select_features
 
@@ -83,15 +84,109 @@ class TestTuningContract(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "development-only"):
                 load_bundle(root)
 
-    def test_owner_evaluation_requires_matching_approval(self):
-        with TemporaryDirectory() as tmp:
-            root = Path(tmp); approval = root/"approval.json"
-            approval.write_text(json.dumps({"approved": False}))
-            with patch("scripts.model_evaluation.load_locked_model", return_value=(None, {
-                "model_sha256": "model", "selected_pipeline_sha256": "selection"})):
-                with self.assertRaises(PermissionError):
-                    evaluate_independent(root, approval, repo=root)
-            self.assertFalse((root/"results/evaluation").exists())
+class TestCommittedLock(unittest.TestCase):
+    def test_release_bytes_verify_without_loading(self):
+        with patch("scripts.model_evaluation.joblib.load") as loader:
+            _, metadata = verify_model_lock(ROOT)
+        self.assertEqual(metadata["real_training_samples"], 451)
+        loader.assert_not_called()
+
+    def test_inference_source_and_dependency_drift_rejected(self):
+        with patch("scripts.model_evaluation.source_hashes", return_value={
+            "scripts/preprocessing.py": "changed",
+        }), self.assertRaisesRegex(ValueError, "inference source mismatch"):
+            verify_model_lock(ROOT)
+        with patch("scripts.model_evaluation.version", return_value="0"), self.assertRaisesRegex(
+            ValueError, "dependency mismatch"
+        ):
+            verify_model_lock(ROOT)
+
+
+class TestOwnerEvaluation(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.repo = self.root/"code"
+        self.owner = self.root/"owner"
+        self.out = evaluation_directory(self.owner)
+        self.approval_file = self.root/"approval.json"
+        self.approval = dict(approved=True, authorized_by="Moustafa Mohamed",
+                             evaluation_owner="Synthetic custodian", approval_reference="Synthetic reference",
+                             code_commit="commit", model_sha256="model", selected_pipeline_sha256="selection",
+                             private_note="Do not copy this")
+        self.meta = dict(model_sha256="model", selected_pipeline_sha256="selection",
+                         selected_configuration={"manifest_sha256": FROZEN_SHA256[MANIFEST]})
+        self.replace("git_head", return_value="commit")
+        self.replace("subprocess.run", return_value=Mock(returncode=0))
+        self.lock = self.replace("verify_model_lock", return_value=(b"fake model", self.meta))
+        self.manifest = self.replace("verified_bytes", return_value=b"synthetic manifest")
+        self.replace("read_csv")
+        self.replace("validate_manifest")
+        self.replace("hashlib.sha256", return_value=Mock(hexdigest=Mock(return_value=FROZEN_SHA256[MANIFEST])))
+        self.replace("source_hashes", return_value={})
+        self.replace("environment", return_value={})
+        self.replace("create_evaluation_figures")
+        # The loader is mocked and the only file named TEST is an empty temporary fixture.
+        (self.owner/TEST).parent.mkdir(parents=True)
+        (self.owner/TEST).touch()
+        sheets = np.r_[np.arange(11), np.arange(69) % 11]
+        labels = [LABELS[i % 5] for i in sheets]
+        frame = pd.DataFrame({"sheet_id": sheets, "class": labels, **{c: 100. for c in CHANNELS}})
+        self.test_data = self.replace("load_final_test", return_value=frame)
+        self.loader = self.replace("joblib.load", return_value=Mock(predict=Mock(return_value=labels)))
+
+    def replace(self, name, **kwargs):
+        patcher = patch("scripts.model_evaluation."+name, **kwargs)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
+    def evaluate(self, repo=None):
+        self.approval_file.write_text(json.dumps(self.approval), encoding="utf-8")
+        return evaluate_independent(self.owner, self.approval_file, repo=repo or self.repo)
+
+    def test_invalid_approval_never_loads_model(self):
+        for field, bad in (("approved", False), ("evaluation_owner", None),
+                           ("approval_reference", []), ("code_commit", "wrong"),
+                           ("model_sha256", "wrong"), ("selected_pipeline_sha256", "wrong")):
+            with self.subTest(field=field):
+                with patch.dict(self.approval, {field: bad}), self.assertRaises(PermissionError):
+                    self.evaluate()
+        self.loader.assert_not_called()
+        self.test_data.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_preflight_failure_leaves_no_attempt(self):
+        self.manifest.side_effect = ValueError("Invalid manifest")
+        with self.assertRaisesRegex(ValueError, "Invalid manifest"):
+            self.evaluate()
+        self.loader.assert_not_called()
+        self.test_data.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_synthetic_run_is_shared_across_checkouts(self):
+        self.assertEqual(self.evaluate()["accuracy"], 1.)
+        run = json.loads((self.out/RUN).read_text())
+        self.assertEqual(run["code_commit"], self.approval["code_commit"])
+        self.assertNotIn("private_note", run)
+        matrix = pd.read_csv(self.out/"final_confusion_matrix.csv", index_col=0)
+        self.assertEqual(matrix.to_numpy().sum(), 80)
+        sheets = pd.read_csv(self.out/"sheet_level_results.csv")
+        self.assertEqual(len(sheets), 11)
+        self.assertEqual(sheets.scans.sum(), 80)
+        with self.assertRaises(FileExistsError):
+            self.evaluate(self.root/"second-code")
+        self.test_data.assert_called_once()
+
+    def test_failure_after_start_prevents_retry(self):
+        self.test_data.side_effect = OSError("Interrupted")
+        with self.assertRaisesRegex(OSError, "Interrupted"):
+            self.evaluate()
+        self.assertTrue((self.out/ATTEMPT).is_file())
+        self.assertFalse((self.out/RUN).exists())
+        with self.assertRaises(FileExistsError):
+            self.evaluate(self.root/"second-code")
+        self.test_data.assert_called_once()
 
 
 @unittest.skipUnless(DATA_ROOT.is_dir(), "Provide the approved development-only bundle")

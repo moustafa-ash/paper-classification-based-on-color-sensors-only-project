@@ -33,65 +33,59 @@ The 80 independent readings are reserved for the authorized evaluation owner.
 
 ## Reproduction
 
-Use Python as documented in the existing pinned requirements. The original
-repository and approved extracted development bundle must be separate folders.
-From the repo root:
+Install the [pinned dependencies](../../requirements-augmentation.txt). Run these
+commands from the repository root. The approved development bundle must be in a
+separate folder.
 
-```sh
-export PAPER_DEVELOPMENT_ROOT=/absolute/path/paper-development-2026-12-16
-python -m unittest discover -s tests -p test_model_evaluation.py -v
-python -m unittest discover -s tests -p test_model_selection.py -v
-python -m scripts.model_evaluation tune --development-root "$PAPER_DEVELOPMENT_ROOT"
-python -m scripts.model_evaluation refit --development-root "$PAPER_DEVELOPMENT_ROOT"
+- Verify the committed model, selection, inference source and dependencies
+  without deserializing with `python -m scripts.model_evaluation verify-lock`.
+- Set `PAPER_DEVELOPMENT_ROOT` to the extracted bundle. Run the model selection
+  and evaluation tests using `python -m unittest discover -s tests -p "test_model_*.py" -v`.
+  Run the preprocessing and augmentation tests from the bundle.
+- For a fresh replay, use a new output directory outside the checkout. Supply
+  the same directory to both commands below. The replay keeps the committed
+  selection, model and figures intact.
+
+```text
+python -m scripts.model_evaluation tune --development-root <bundle> --output-root <replay>
+python -m scripts.model_evaluation refit --development-root <bundle> --output-root <replay>
 ```
 
-Run the existing preprocessing and augmentation tests **from the extracted
-bundle**, not from the full checkout. Do not execute cleaning, split-replay,
-or any holdout-dependent tests. The two new notebooks use these same functions.
-No existing notebook needs to be rerun.
-
-### Inference
-
-Load only a trusted model artifact with its matching JSON lock and hash:
-
-```python
-import pandas as pd
-from scripts.model_evaluation import load_locked_model
-model, metadata = load_locked_model()
-example = pd.DataFrame([{"red_hz": 1000, "green_hz": 1200,
-                          "blue_hz": 950, "clear_hz": 3150}])
-print(model.predict(example))
-```
-
-The example frequencies are illustrative, not observed sensor results.
-All channels must be positive and finite.
+Notebook 06 writes screening artifacts, so use a disposable checkout for it.
+Notebook 07 displays committed results when present. See the
+[Windows replay report](modeling-replay.md) for agreement and differences.
+Skip cleaning, split replay and any holdout-dependent tests during development.
 
 ### Independent evaluation (authorized owner only)
 
-The owner must receive the final model, selected configuration, matching code
-and hashes before opening the held-out measurements. Moustafa's actual approval
-must explicitly identify the model and selected configuration. The owner creates
-an approval JSON outside version control with these keys:
+The project lead confirms the history of access to the held-out readings and
+designates a single custodian directory. Retain that directory and its attempt
+record across code checkouts. Use the model and selection from the reviewed release.
 
-- `approved`: true only after approval.
-- `authorized_by`: Moustafa Mohamed.
-- `evaluation_owner`: designated evaluation owner's name.
-- `approval_reference`: genuine approval reference or record.
-- `model_sha256`: exact value from models/jana_selected_pipeline.json.
-- `selected_pipeline_sha256`: exact value from the same model metadata.
+The custodian verifies the actual approval from Moustafa Mohamed and creates an
+external JSON record with these fields.
 
-Then run once:
+- `approved` is the JSON boolean `true`.
+- `authorized_by` is `Moustafa Mohamed`.
+- `evaluation_owner` names the designated custodian.
+- `approval_reference` identifies the genuine approval record.
+- `code_commit` is the full reviewed revision used for evaluation.
+- `model_sha256` and `selected_pipeline_sha256` are the approved artifact hashes.
 
-```sh
-python -m scripts.model_evaluation evaluate-owner --owner-root /path/to/owner/checkout --approval-file /path/to/real-approval.json
+The JSON records authorization. The custodian verifies its authenticity outside
+the script. From the approved checkout, run once with the same custodian directory.
+
+```text
+python -m scripts.model_evaluation evaluate-owner --owner-root <custodian-directory> --approval-file <external-approval.json>
 ```
 
-The script fails closed if the approval does not match the artifact, validates
-the frozen manifest and test export, and writes a one-shot attempt marker before
-opening the held-out sensor data. A failure after that point requires investigation
-by the evaluation owner rather than a silent retry. The approval JSON is an
-operational guard, not a cryptographic signature: the owner must verify that
-approval is authentic. Keep original test readings with the custodian.
+The command validates approval, release bytes, inference source and dependencies
+before loading the model. It verifies the manifest before reserving the attempt
+under `.paper-evaluation/<manifest-sha256>/` in the custodian directory. An
+interrupted attempt keeps its marker. The custodian investigates any failure.
+Keep the original approval and readings private. Share aggregate results only
+after the custodian checks them. Set `PAPER_EVALUATION_OWNER_ROOT` to the custodian
+directory when using notebook 08 to display status and results.
 
 ## Scientific interpretation
 
@@ -103,28 +97,7 @@ Macro F1 and fold variability, not an unbiased performance estimate. The final
 generalization claim. Paper color and finish, lighting, sensor distance, limited
 sheet coverage and correlated observations may affect performance.
 
-## Draft figure-index addition (separate; shared index unchanged)
-
-Source: notebooks/07_Hyperparameter_Tuning.ipynb. Dataset: frozen December 16
-development partition, 451 real scans.
-
-| Caption | PNG/PDF filename stem |
-| --- | --- |
-| Mean five-fold validation Macro F1 before and after tuning for the six shortlisted configurations. | 07_baseline_vs_tuned |
-| Successful hyperparameter trials by candidate; diamond marks the selected trial. | 07_hyperparameter_search |
-| Mean Macro F1 per frozen validation fold for each candidate's selected trial. | 07_validation_fold_consistency |
-| Pooled real out-of-fold per-class precision, recall and F1 of the selected configuration. | 07_selected_per_class_metrics |
-
-Only after the owner evaluates the locked pipeline, the following additional
-figures may be added (source: notebooks/08_Final_Evaluation.ipynb):
-
-| Caption | PNG/PDF filename stem |
-| --- | --- |
-| Independent-test confusion matrix with real scan counts (80 observations). | 08_independent_confusion_matrix |
-| Development fold means versus independent test scores, with different evaluation populations and limitations. | 08_development_vs_independent |
-
-All figures export to 300 DPI PNG and vector PDF. Captions above describe the
-intended outputs and should be matched to actual results before paper submission.
+See the [shared figure index](figure-index.md) for the tuning figures. The custodian generates the notebook 08 figures during the authorized evaluation.
 
 ## Actual development-validation results — December 17, 2026
 
