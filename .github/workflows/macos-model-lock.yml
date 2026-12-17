@@ -1,0 +1,43 @@
+name: macOS model lock
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-model-lock:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /requirements-augmentation.txt
+            /scripts/*.py
+            /models/jana_selected_pipeline.joblib
+            /models/jana_selected_pipeline.json
+            /results/model_selection/shortlisted_models.csv
+            /results/hyperparameter_tuning/selected_pipeline.json
+            /tests/test_model_evaluation.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install locked dependencies
+        run: python -m pip install -r requirements-augmentation.txt
+      - name: Verify lock and evaluation safeguards
+        env:
+          MPLBACKEND: Agg
+        run: |
+          test ! -e data
+          git rev-parse HEAD
+          python -B -m scripts.model_evaluation verify-lock
+          python -B -m unittest discover -s tests -p test_model_evaluation.py -k TestCommittedLock
+          python -B -m unittest discover -s tests -p test_model_evaluation.py -k TestOwnerEvaluation
