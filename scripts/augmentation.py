@@ -1,38 +1,62 @@
+"""Prepare fold-local experiments from the verified development release."""
 
-"""Training-only class imbalance and augmentation utilities."""
+from dataclasses import dataclass
 
+from imblearn.over_sampling import SMOTE
 import numpy as np
 import pandas as pd
-
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
-from imblearn.over_sampling import SMOTE
 
-
-# ============================================================
-# Configuration
-# ============================================================
+from scripts.development_data import CHANNELS, FOLDS, ROOT, load_development
 
 RANDOM_STATE = 42
 NOISE_STD = 0.02
 SMOTE_K_NEIGHBORS = 5
 
 
-# ============================================================
-# Strategy 1: Unmodified Baseline
-# ============================================================
+@dataclass
+class PreparedFold:
+    X_train: pd.DataFrame
+    y_train: pd.Series
+    X_validation: pd.DataFrame
+    y_validation: pd.Series
+    class_weights: dict[str, float] | None = None
+    provenance: pd.DataFrame | None = None
 
-def apply_baseline(X_train, y_train):
-    """Return original training samples without augmentation."""
 
-    return X_train.copy(), y_train.copy()
+def prepare_fold(fold, strategy, *, root=ROOT, random_state=RANDOM_STATE):
+    """Prepare training and real validation data for one frozen fold.
+
+    Strategies are "baseline", "class_weights", "smote" and "gaussian".
+    The verified loader supplies features, labels, and source membership.
+    """
+    if (isinstance(fold, bool) or not isinstance(fold, (int, np.integer))
+            or str(fold) not in FOLDS):
+        raise ValueError("fold must be an integer from 1 to 5")
+    if strategy not in ("baseline", "class_weights", "smote", "gaussian"):
+        raise ValueError(f"Unknown augmentation strategy: {strategy!r}")
+
+    development, _ = load_development(root)
+    validation = development.validation_fold.eq(fold)
+    training = development.loc[~validation]
+    result = PreparedFold(
+        training[CHANNELS].copy(), training["class"].copy(),
+        development.loc[validation, CHANNELS].copy(),
+        development.loc[validation, "class"].copy(),
+    )
+    if strategy == "class_weights":
+        result.class_weights = _get_class_weights(result.y_train)
+    elif strategy in ("smote", "gaussian"):
+        sources = training.source_file + ":" + training.source_row.astype(str)
+        resample = _apply_smote if strategy == "smote" else _apply_gaussian_noise
+        result.X_train, result.y_train, result.provenance = resample(
+            result.X_train, result.y_train, sources, fold, random_state=random_state,
+        )
+    return result
 
 
-# ============================================================
-# Strategy 2: Class Weights
-# ============================================================
-
-def get_class_weights(y_train):
+def _get_class_weights(y_train):
     """Calculate balanced weights from training labels only."""
 
     classes = np.sort(y_train.unique())
@@ -49,184 +73,7 @@ def get_class_weights(y_train):
     }
 
 
-# ============================================================
-# Strategy 3: SMOTE
-# ============================================================
-
-def apply_smote(
-    X_train,
-    y_train,
-    random_state=RANDOM_STATE
-):
-    """Generate balanced training samples using SMOTE."""
-
-    # Check minimum class size
-    min_class_count = y_train.value_counts().min()
-
-    if min_class_count <= SMOTE_K_NEIGHBORS:
-        raise ValueError(
-            "Not enough samples for the selected SMOTE neighbors."
-        )
-
-    # Fit scaling exclusively on training data
-    scaler = StandardScaler()
-
-    X_scaled = scaler.fit_transform(X_train)
-
-    # Configure SMOTE
-    smote = SMOTE(
-        sampling_strategy="auto",
-        k_neighbors=SMOTE_K_NEIGHBORS,
-        random_state=random_state
-    )
-
-    # Generate synthetic samples
-    X_resampled, y_resampled = smote.fit_resample(
-        X_scaled,
-        y_train.to_numpy()
-    )
-
-    # Restore original frequency units
-    X_resampled = scaler.inverse_transform(X_resampled)
-
-    X_resampled = pd.DataFrame(
-        X_resampled,
-        columns=X_train.columns
-    )
-
-    y_resampled = pd.Series(
-        y_resampled,
-        name=y_train.name
-    )
-
-    # Preserve exact original sensor readings
-    X_resampled.iloc[:len(X_train)] = X_train.to_numpy()
-
-    # Verify generated frequencies
-    if not np.isfinite(X_resampled.to_numpy()).all():
-        raise ValueError("Nonfinite sensor readings detected.")
-
-    if not (X_resampled.to_numpy() > 0).all():
-        raise ValueError("Nonpositive sensor readings detected.")
-
-    return X_resampled, y_resampled
-
-
-# ============================================================
-# Strategy 4: Gaussian Noise Augmentation
-# ============================================================
-
-def apply_gaussian_noise(
-    X_train,
-    y_train,
-    noise_std=NOISE_STD,
-    random_state=RANDOM_STATE
-):
-    """
-    Generate balanced training samples using Gaussian noise.
-
-    The default relative noise standard deviation of 2%
-    is an exploratory assumption, not measured calibration.
-    """
-
-    # Validate noise parameter
-    if not np.isfinite(noise_std) or noise_std <= 0:
-        raise ValueError(
-            "Noise standard deviation must be positive."
-        )
-
-    # Initialize reproducible random generator
-    rng = np.random.default_rng(random_state)
-
-    # Preserve original training samples
-    X_real = X_train.reset_index(drop=True).copy()
-    y_real = y_train.reset_index(drop=True).copy()
-
-    # Determine balancing target
-    class_counts = y_real.value_counts()
-    target_count = class_counts.max()
-
-    synthetic_features = []
-    synthetic_labels = []
-
-    # Generate samples for each minority class
-    for label, count in class_counts.items():
-
-        needed = int(target_count - count)
-
-        if needed == 0:
-            continue
-
-        class_samples = X_real.loc[
-            y_real == label
-        ].to_numpy(dtype=float)
-
-        generated = []
-        attempts = 0
-
-        while len(generated) < needed:
-
-            attempts += 1
-
-            if attempts > needed * 100:
-                raise RuntimeError(
-                    "Unable to generate valid synthetic samples."
-                )
-
-            # Select an original sample
-            original = class_samples[
-                rng.integers(len(class_samples))
-            ]
-
-            # Generate relative Gaussian noise
-            noise = rng.normal(
-                loc=0.0,
-                scale=noise_std * original
-            )
-
-            # Create synthetic sensor readings
-            synthetic = original + noise
-
-            # Reject invalid readings
-            if (
-                np.isfinite(synthetic).all()
-                and (synthetic > 0).all()
-            ):
-                generated.append(synthetic)
-
-        synthetic_features.extend(generated)
-        synthetic_labels.extend([label] * needed)
-
-    # Convert synthetic samples to pandas objects
-    X_synthetic = pd.DataFrame(
-        synthetic_features,
-        columns=X_real.columns
-    )
-
-    y_synthetic = pd.Series(
-        synthetic_labels,
-        name=y_real.name,
-        dtype=y_real.dtype
-    )
-
-    # Combine real and synthetic samples
-    X_augmented = pd.concat(
-        [X_real, X_synthetic],
-        ignore_index=True
-    )
-
-    y_augmented = pd.concat(
-        [y_real, y_synthetic],
-        ignore_index=True
-    )
-
-    return X_augmented, y_augmented
-
-# ============================================================
-# Gaussian Noise with Source Provenance
-# ============================================================
-
-def apply_gaussian_noise_with_provenance(
+def _apply_gaussian_noise(
     X_train,
     y_train,
     source_ids,
@@ -358,11 +205,7 @@ def apply_gaussian_noise_with_provenance(
 
     return X_augmented, y_augmented, provenance
 
-# ============================================================
-# SMOTE with Source Provenance
-# ============================================================
-
-class TrackedSMOTE(SMOTE):
+class _TrackedSMOTE(SMOTE):
     """Record the actual parent samples used by SMOTE."""
 
     def _generate_samples(
@@ -396,7 +239,7 @@ class TrackedSMOTE(SMOTE):
         )
 
 
-def apply_smote_with_provenance(
+def _apply_smote(
     X_train,
     y_train,
     source_ids,
@@ -426,7 +269,7 @@ def apply_smote_with_provenance(
     X_scaled = scaler.fit_transform(X_real)
 
     # Initialize tracked SMOTE
-    smote = TrackedSMOTE(
+    smote = _TrackedSMOTE(
         sampling_strategy="auto",
         k_neighbors=SMOTE_K_NEIGHBORS,
         random_state=random_state

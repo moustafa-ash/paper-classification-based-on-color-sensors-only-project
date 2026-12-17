@@ -1,6 +1,6 @@
 # December 16 development and evaluation handoff
 
-The development bundle contains 451 real scans, the frozen split manifest, a loader and the final development EDA. The manifest describes 80 reserved scans on 11 sheets using source keys, paper classes and sheet IDs. It contains no test readings or audit flags.
+The development bundle contains 451 real scans, the frozen split manifest, the loader, and the final EDA and augmentation notebooks. It includes the augmentation module, tests and pinned requirements. The manifest describes 80 reserved scans on 11 sheets using source keys, paper classes and sheet IDs. It contains no test readings or audit flags.
 
 ## Development
 
@@ -22,6 +22,31 @@ The loader checks both file hashes, validates the partition and fold rules, and 
 Use the four frequencies and features derived solely from them. Exclude `class` from predictors and keep timestamps, sheet IDs, colors, filenames, source rows, audit notes, partitions, folds and collection order out of the features. Fit scaling, imputation, feature selection and dimensionality reduction inside each training fold. Use real, unmodified validation observations.
 
 ### Compare class imbalance strategies
+
+From the extracted bundle root, install the tested environment using Python 3.14.7.
+
+```sh
+python -m pip install -r requirements-augmentation.txt
+python -m unittest discover -s tests -p "test_augmentation.py" -v
+```
+
+Select that Python environment as the kernel and run `notebooks/05_Data_Augmentation.ipynb`
+from the extracted root or its `notebooks` directory. The requirements pin imbalanced-learn
+and scikit-learn because SMOTE provenance uses an internal imbalanced-learn hook.
+
+Prepare each experiment through the verified fold entry point.
+
+```python
+from scripts.augmentation import prepare_fold
+
+fold = prepare_fold(1, "smote")
+X_train, y_train = fold.X_train, fold.y_train
+X_validation, y_validation = fold.X_validation, fold.y_validation
+```
+
+Choose `"baseline"`, `"class_weights"`, `"smote"`, or `"gaussian"`. The weighted
+strategy returns `fold.class_weights`. The resampling strategies return
+`fold.provenance` for auditing.
 
 Run four experiments with the same classifier, features, preprocessing, validation folds and random seeds where supported. Apply each strategy only to the training portion of each fold.
 

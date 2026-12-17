@@ -23,6 +23,7 @@ MANIFEST = Path("data/audit/split_manifest.csv")
 DEVELOPMENT = Path("data/data_clean/development_scans_clean.csv")
 TEST = Path("data/data_clean/test_scans_clean.csv")
 EDA_NOTEBOOK = Path("notebooks/03_final_eda.ipynb")
+AUGMENTATION_NOTEBOOK = Path("notebooks/05_Data_Augmentation.ipynb")
 TRAIN_SOURCE = "training_scans.csv"
 BATCH_SOURCE = "paper_scans_test.csv"
 FOLDS = ("1", "2", "3", "4", "5")
@@ -33,8 +34,12 @@ FROZEN_SHA256 = {
     DEVELOPMENT: "1a8b83a8f6d4b42657f72b577ba73f8e3b0dba55a83b92d8dacf607285235ee5",
     TEST: "ae96b61909d50f3213ef60784570813cff362f29e7f033b9da555719d9590e3f",
 }
-BUNDLE_FILES = (DEVELOPMENT, MANIFEST, Path("scripts/development_data.py"), EDA_NOTEBOOK,
-                Path("docs/research/evaluation-handoff.md"))
+BUNDLE_FILES = (
+    DEVELOPMENT, MANIFEST, EDA_NOTEBOOK, AUGMENTATION_NOTEBOOK,
+    Path("scripts/development_data.py"), Path("scripts/augmentation.py"),
+    Path("requirements-augmentation.txt"), Path("tests/test_augmentation.py"),
+    Path("docs/research/evaluation-handoff.md"),
+)
 
 
 def verify_release_bytes(path, content):
@@ -146,11 +151,13 @@ def write_bundle(output, root=ROOT):
     )
     if not disabled or writes != 1:
         raise ValueError("Disable the final comparison before exporting the development bundle")
-    for cell in notebook["cells"]:
-        if cell["cell_type"] == "code":
-            cell.update(outputs=[], execution_count=None)
-    notebook["metadata"].pop("widgets", None)
-    contents[EDA_NOTEBOOK] = (json.dumps(notebook, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+    for path, notebook in ((EDA_NOTEBOOK, notebook),
+                           (AUGMENTATION_NOTEBOOK, json.loads(contents[AUGMENTATION_NOTEBOOK]))):
+        for cell in notebook["cells"]:
+            if cell["cell_type"] == "code":
+                cell.update(outputs=[], execution_count=None)
+        notebook["metadata"].pop("widgets", None)
+        contents[path] = (json.dumps(notebook, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
     with ZipFile(output, "x", compression=ZIP_DEFLATED) as bundle:
         for path, content in contents.items():
             bundle.writestr(path.as_posix(), content)

@@ -1,489 +1,200 @@
+"""Exercise all four strategies through the verified fold handoff."""
 
-"""Automated tests for class imbalance and augmentation."""
-
+import csv
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
 import pandas as pd
 
-from scripts.augmentation import (
-    apply_smote_with_provenance,
-    apply_gaussian_noise_with_provenance
-)
+from scripts.augmentation import _apply_gaussian_noise, prepare_fold
+from scripts.development_data import CHANNELS, DEVELOPMENT, MANIFEST, ROOT, load_development
 
-from scripts.development_data import (
-    CHANNELS,
-    load_development
-)
 
-from scripts.augmentation import (
-    apply_baseline,
-    get_class_weights,
-    apply_smote,
-    apply_gaussian_noise
-)
+STRATEGIES = ("baseline", "class_weights", "smote", "gaussian")
+SYNTHETIC_COUNTS = (163, 164, 163, 163, 163)
 
 
 class TestAugmentation(unittest.TestCase):
-
     @classmethod
     def setUpClass(cls):
-
-        development, _ = load_development()
-
-        cls.X = development[CHANNELS].copy()
-        cls.y = development["class"].copy()
-        cls.folds = development["validation_fold"].copy()
-
-    def get_training_data(self, fold):
-
-        mask = self.folds != fold
-
-        return (
-            self.X.loc[mask].copy(),
-            self.y.loc[mask].copy()
-        )
-
-    # Test 1: Baseline preserves original data
+        cls.development, cls.manifest = load_development()
+        cls.sources = cls.development.source_file + ":" + cls.development.source_row.astype(str)
 
     def test_baseline(self):
-
-        for fold in sorted(self.folds.unique()):
-
-            X_train, y_train = self.get_training_data(fold)
-
-            X_base, y_base = apply_baseline(
-                X_train, y_train
-            )
-
-            pd.testing.assert_frame_equal(
-                X_base, X_train
-            )
-
-            pd.testing.assert_series_equal(
-                y_base, y_train
-            )
-
-    # Test 2: Class weights are correct
+        for fold in range(1, 6):
+            with self.subTest(fold=fold):
+                training = self.development[self.development.validation_fold != fold]
+                prepared = prepare_fold(fold, "baseline")
+                pd.testing.assert_frame_equal(prepared.X_train, training[CHANNELS], check_exact=True)
+                pd.testing.assert_series_equal(prepared.y_train, training["class"])
+                self.assertIsNone(prepared.class_weights)
+                self.assertIsNone(prepared.provenance)
 
     def test_class_weights(self):
-
-        for fold in sorted(self.folds.unique()):
-
-            _, y_train = self.get_training_data(fold)
-
-            weights = get_class_weights(y_train)
-
-            counts = y_train.value_counts()
-
-            self.assertEqual(len(weights), len(counts))
-
-            for label, count in counts.items():
-
-                expected = len(y_train) / (
-                    len(counts) * count
-                )
-
-                self.assertAlmostEqual(
-                    weights[label], expected
-                )
-
-    # Test 3: SMOTE balances all classes
+        for fold in range(1, 6):
+            baseline = prepare_fold(fold, "baseline")
+            weighted = prepare_fold(fold, "class_weights")
+            counts = baseline.y_train.value_counts()
+            pd.testing.assert_frame_equal(weighted.X_train, baseline.X_train, check_exact=True)
+            pd.testing.assert_series_equal(weighted.y_train, baseline.y_train)
+            self.assertEqual(
+                weighted.class_weights,
+                {label: len(baseline.y_train) / (len(counts) * count) for label, count in counts.items()},
+            )
 
     def test_smote_balance(self):
-
-        for fold in sorted(self.folds.unique()):
-
-            X_train, y_train = self.get_training_data(fold)
-
-            X_aug, y_aug = apply_smote(
-                X_train, y_train
-            )
-
-            counts = y_aug.value_counts()
-
-            self.assertEqual(len(counts), 5)
-            self.assertEqual(counts.nunique(), 1)
-
-            self.assertEqual(
-                counts.iloc[0],
-                y_train.value_counts().max()
-            )
-
-            self.assertEqual(len(X_aug), len(y_aug))
-
-    # Test 4: Gaussian noise balances all classes
+        self.check_balance("smote")
 
     def test_gaussian_balance(self):
+        self.check_balance("gaussian")
 
-        for fold in sorted(self.folds.unique()):
+    def check_balance(self, strategy):
+        for fold, expected in enumerate(SYNTHETIC_COUNTS, 1):
+            with self.subTest(fold=fold, strategy=strategy):
+                prepared = prepare_fold(fold, strategy)
+                training = self.development[self.development.validation_fold != fold]
+                counts = training["class"].value_counts()
+                target = counts.max()
+                self.assertEqual(prepared.y_train.value_counts().to_dict(), dict.fromkeys(counts.index, target))
+                self.assertEqual(len(prepared.X_train) - len(training), expected)
+                self.assertEqual(prepared.provenance["class"].value_counts().to_dict(),
+                                 {label: target - count for label, count in counts.items() if count < target})
 
-            X_train, y_train = self.get_training_data(fold)
-
-            X_aug, y_aug = apply_gaussian_noise(
-                X_train, y_train
-            )
-
-            counts = y_aug.value_counts()
-
-            self.assertEqual(len(counts), 5)
-            self.assertEqual(counts.nunique(), 1)
-
-            self.assertEqual(
-                counts.iloc[0],
-                y_train.value_counts().max()
-            )
-
-            self.assertEqual(len(X_aug), len(y_aug))
-
-    # Test 5: Sensor frequencies remain valid
-
-    def test_valid_frequencies(self):
-
-        for fold in sorted(self.folds.unique()):
-
-            X_train, y_train = self.get_training_data(fold)
-
-            for method in [
-                apply_smote,
-                apply_gaussian_noise
-            ]:
-
-                X_aug, _ = method(X_train, y_train)
-
-                self.assertTrue(
-                    np.isfinite(X_aug.to_numpy()).all()
-                )
-
-                self.assertTrue(
-                    (X_aug.to_numpy() > 0).all()
-                )
-
-    # Test 6: Original samples are preserved
-
-    def test_original_samples_preserved(self):
-
-        for fold in sorted(self.folds.unique()):
-
-            X_train, y_train = self.get_training_data(fold)
-
-            for method in [
-                apply_smote,
-                apply_gaussian_noise
-            ]:
-
-                X_aug, y_aug = method(X_train, y_train)
-
-                np.testing.assert_array_equal(
-                    X_aug.iloc[:len(X_train)].to_numpy(),
-                    X_train.to_numpy()
-                )
-
-                np.testing.assert_array_equal(
-                    y_aug.iloc[:len(y_train)].to_numpy(),
-                    y_train.to_numpy()
-                )
-
-    # Test 7: Reproducibility
+    def test_valid_frequencies_and_original_samples(self):
+        for fold in range(1, 6):
+            baseline = prepare_fold(fold, "baseline")
+            n = len(baseline.X_train)
+            for strategy in ("smote", "gaussian"):
+                with self.subTest(fold=fold, strategy=strategy):
+                    prepared = prepare_fold(fold, strategy)
+                    x = prepared.X_train.to_numpy()
+                    self.assertTrue(np.isfinite(x).all())
+                    self.assertTrue((x > 0).all())
+                    np.testing.assert_array_equal(x[:n], baseline.X_train.to_numpy())
+                    np.testing.assert_array_equal(prepared.y_train.iloc[:n], baseline.y_train)
+                    self.assertEqual(list(prepared.X_train.columns), CHANNELS)
 
     def test_reproducibility(self):
+        for strategy in ("smote", "gaussian"):
+            for fold in range(1, 6):
+                with self.subTest(fold=fold, strategy=strategy):
+                    first = prepare_fold(fold, strategy, random_state=42)
+                    again = prepare_fold(fold, strategy, random_state=42)
+                    different = prepare_fold(fold, strategy, random_state=43)
+                    pd.testing.assert_frame_equal(first.X_train, again.X_train, check_exact=True)
+                    pd.testing.assert_series_equal(first.y_train, again.y_train)
+                    pd.testing.assert_frame_equal(first.provenance, again.provenance, check_exact=True)
+                    self.assertFalse(first.X_train.equals(different.X_train))
 
-        for fold in sorted(self.folds.unique()):
+    def test_validation_is_real_and_unchanged(self):
+        for fold in range(1, 6):
+            validation = self.development[self.development.validation_fold == fold]
+            for strategy in STRATEGIES:
+                with self.subTest(fold=fold, strategy=strategy):
+                    prepared = prepare_fold(fold, strategy)
+                    pd.testing.assert_frame_equal(prepared.X_validation, validation[CHANNELS], check_exact=True)
+                    pd.testing.assert_series_equal(prepared.y_validation, validation["class"])
 
-            X_train, y_train = self.get_training_data(fold)
+    def test_returned_features_and_labels_are_independent(self):
+        baseline = prepare_fold(1, "baseline")
+        changed = prepare_fold(1, "baseline")
+        changed.X_train.iloc[0, 0] = 999
+        changed.y_train.iloc[0] = "changed"
+        again = prepare_fold(1, "baseline")
+        pd.testing.assert_frame_equal(again.X_train, baseline.X_train, check_exact=True)
+        pd.testing.assert_series_equal(again.y_train, baseline.y_train)
 
-            for method in [
-                apply_smote,
-                apply_gaussian_noise
-            ]:
+    def test_invalid_fold(self):
+        for fold in (0, 6, 1.0, 2.5, "1", True, np.bool_(True)):
+            with self.subTest(fold=fold), self.assertRaisesRegex(ValueError, "integer from 1 to 5"):
+                prepare_fold(fold, "smote")
 
-                X_first, y_first = method(
-                    X_train, y_train,
-                    random_state=42
-                )
-
-                X_second, y_second = method(
-                    X_train, y_train,
-                    random_state=42
-                )
-
-                pd.testing.assert_frame_equal(
-                    X_first, X_second
-                )
-
-                pd.testing.assert_series_equal(
-                    y_first, y_second
-                )
-
-    # Test 8: Validation rows are excluded from inputs
-
-    def test_fold_separation(self):
-
-        for fold in sorted(self.folds.unique()):
-
-            train_indices = self.X.loc[
-                self.folds != fold
-            ].index
-
-            validation_indices = self.X.loc[
-                self.folds == fold
-            ].index
-
-            self.assertEqual(
-                len(
-                    train_indices.intersection(
-                        validation_indices
-                    )
-                ),
-                0
-            )
-
-            self.assertEqual(
-                len(train_indices) + len(validation_indices),
-                len(self.X)
-            )
-
-    # Test 9: Input data is not modified
-
-    def test_input_immutability(self):
-
-        for fold in sorted(self.folds.unique()):
-
-            X_train, y_train = self.get_training_data(fold)
-
-            X_original = X_train.copy(deep=True)
-            y_original = y_train.copy(deep=True)
-
-            for method in [
-                apply_baseline,
-                apply_smote,
-                apply_gaussian_noise
-            ]:
-
-                method(X_train, y_train)
-
-                pd.testing.assert_frame_equal(
-                    X_train, X_original
-                )
-
-                pd.testing.assert_series_equal(
-                    y_train, y_original
-                )
-
-    # Test 10: Invalid noise parameters are rejected
+    def test_invalid_strategy(self):
+        with self.assertRaisesRegex(ValueError, "Unknown augmentation strategy"):
+            prepare_fold(1, "unknown")
 
     def test_invalid_noise_parameter(self):
+        prepared = prepare_fold(1, "baseline")
+        for noise in (0, -0.02, np.nan, np.inf):
+            with self.subTest(noise=noise), self.assertRaisesRegex(ValueError, "standard deviation"):
+                _apply_gaussian_noise(prepared.X_train, prepared.y_train, self.sources.loc[prepared.y_train.index],
+                                      1, noise_std=noise)
 
-        X_train, y_train = self.get_training_data(1)
+    def test_caller_cannot_supply_features_labels_or_sources(self):
+        for name, value in (
+            ("X_train", self.development[CHANNELS + ["validation_fold"]]),
+            ("y_train", self.development["class"].iloc[::-1]),
+            ("source_ids", self.sources),
+        ):
+            with self.subTest(name=name), self.assertRaisesRegex(TypeError, "unexpected keyword"):
+                prepare_fold(1, "smote", **{name: value})
 
-        for invalid_noise in [
-            0, -0.02, np.nan, np.inf
-        ]:
+    def test_modified_release_rejected(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path in (DEVELOPMENT, MANIFEST):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, target)
+            prepare_fold(1, "smote", root=root)
 
-            with self.assertRaises(ValueError):
-
-                apply_gaussian_noise(
-                    X_train,
-                    y_train,
-                    noise_std=invalid_noise
-                )
-
-
-    def get_provenance_data(self, fold):
-
-        development, _ = load_development()
-
-        train_mask = development["validation_fold"] != fold
-        val_mask = development["validation_fold"] == fold
-
-        X_train = development.loc[
-            train_mask, CHANNELS
-        ].copy()
-
-        y_train = development.loc[
-            train_mask, "class"
-        ].copy()
-
-        source_ids = (
-            development["source_file"].astype(str)
-            + ":"
-            + development["source_row"].astype(str)
-        )
-
-        train_sources = source_ids.loc[train_mask]
-        validation_sources = source_ids.loc[val_mask]
-
-        return (
-            X_train,
-            y_train,
-            train_sources,
-            validation_sources
-        )
+            target = root / DEVELOPMENT
+            original = target.read_bytes()
+            with target.open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            holdout = self.manifest[self.manifest.partition.eq("test")].iloc[0]
+            validation = self.development[self.development.validation_fold.eq(1)].iloc[0]
+            for prohibited in (validation, holdout):
+                with self.subTest(source=prohibited.source_row):
+                    edited = [dict(row) for row in rows]
+                    edited[0].update(source_file=prohibited.source_file, source_row=prohibited.source_row)
+                    with target.open("w", encoding="utf-8", newline="") as stream:
+                        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+                        writer.writeheader()
+                        writer.writerows(edited)
+                    with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                        prepare_fold(1, "gaussian", root=root)
+                    target.write_bytes(original)
 
     def test_gaussian_provenance(self):
-
-        for fold in range(1, 6):
-
-            with self.subTest(fold=fold):
-
-                X, y, sources, validation = (
-                    self.get_provenance_data(fold)
-                )
-
-                X_aug, y_aug, provenance = (
-                    apply_gaussian_noise_with_provenance(
-                        X, y, sources, fold
-                    )
-                )
-
-                self.assertEqual(
-                    len(provenance),
-                    len(X_aug) - len(X)
-                )
-
-                self.assertTrue(
-                    provenance["synthetic_id"].is_unique
-                )
-
-                self.assertTrue(
-                    provenance["source_id"].isin(sources).all()
-                )
-
-                self.assertFalse(
-                    provenance["source_id"].isin(validation).any()
-                )
-
-                lookup = X.copy()
-                lookup.index = sources.to_numpy()
-
-                originals = lookup.loc[
-                    provenance["source_id"]
-                ].to_numpy(dtype=float)
-
-                noise_columns = [
-                    f"{channel}_noise"
-                    for channel in CHANNELS
-                ]
-
-                reconstructed = (
-                    originals
-                    + provenance[noise_columns].to_numpy()
-                )
-
-                np.testing.assert_allclose(
-                    reconstructed,
-                    X_aug.iloc[len(X):].to_numpy(),
-                    rtol=1e-10,
-                    atol=1e-8
-                )
+        self.check_provenance("gaussian", ["source_id"])
 
     def test_smote_provenance(self):
+        self.check_provenance("smote", ["source_id_a", "source_id_b"])
 
-        for fold in range(1, 6):
-
-            with self.subTest(fold=fold):
-
-                X, y, sources, validation = (
-                    self.get_provenance_data(fold)
-                )
-
-                X_aug, y_aug, provenance = (
-                    apply_smote_with_provenance(
-                        X, y, sources, fold
-                    )
-                )
-
-                self.assertEqual(
-                    len(provenance),
-                    len(X_aug) - len(X)
-                )
-
-                self.assertTrue(
-                    provenance["synthetic_id"].is_unique
-                )
-
-                for column in [
-                    "source_id_a",
-                    "source_id_b"
-                ]:
-
-                    self.assertTrue(
-                        provenance[column].isin(sources).all()
-                    )
-
-                    self.assertFalse(
-                        provenance[column].isin(validation).any()
-                    )
-
-                self.assertTrue(
-                    provenance["lambda"].between(0, 1).all()
-                )
-
-                lookup = X.copy()
-                lookup.index = sources.to_numpy()
-
-                parent_a = lookup.loc[
-                    provenance["source_id_a"]
-                ].to_numpy(dtype=float)
-
-                parent_b = lookup.loc[
-                    provenance["source_id_b"]
-                ].to_numpy(dtype=float)
-
-                coefficients = (
-                    provenance["lambda"]
-                    .to_numpy()[:, None]
-                )
-
-                reconstructed = (
-                    parent_a
-                    + coefficients * (parent_b - parent_a)
-                )
-
-                np.testing.assert_allclose(
-                    reconstructed,
-                    X_aug.iloc[len(X):].to_numpy(),
-                    rtol=1e-10,
-                    atol=1e-8
-                )
-
-    def test_independent_holdout_exclusion(self):
-
-        development, manifest = load_development()
-
-        manifest_ids = (
-            manifest["source_file"].astype(str)
-            + ":"
-            + manifest["source_row"].astype(str)
-        )
-
-        development_ids = set(
-            manifest_ids.loc[
-                manifest["partition"] == "development"
-            ]
-        )
-
-        holdout_ids = set(
-            manifest_ids.loc[
-                manifest["partition"] == "test"
-            ]
-        )
-
-        actual_ids = set(
-            development["source_file"].astype(str)
-            + ":"
-            + development["source_row"].astype(str)
-        )
-
-        self.assertEqual(len(development_ids), 451)
-        self.assertEqual(len(holdout_ids), 80)
-
-        self.assertTrue(
-            development_ids.isdisjoint(holdout_ids)
-        )
-
-        self.assertEqual(actual_ids, development_ids)
-
+    def check_provenance(self, strategy, parents):
+        holdout = self.manifest.loc[self.manifest.partition.eq("test")]
+        reserved = set(holdout.source_file + ":" + holdout.source_row.astype(str))
+        seen = set()
+        for fold, expected in enumerate(SYNTHETIC_COUNTS, 1):
+            with self.subTest(fold=fold, strategy=strategy):
+                mask = self.development.validation_fold.ne(fold)
+                lookup = self.development.loc[mask].set_axis(self.sources.loc[mask])
+                prepared = prepare_fold(fold, strategy)
+                provenance = prepared.provenance
+                self.assertEqual(len(provenance), expected)
+                self.assertTrue(provenance.synthetic_id.is_unique)
+                self.assertTrue(seen.isdisjoint(provenance.synthetic_id))
+                seen.update(provenance.synthetic_id)
+                self.assertTrue(provenance.fold.eq(fold).all())
+                for column in parents:
+                    self.assertTrue(provenance[column].isin(lookup.index).all())
+                    self.assertTrue(reserved.isdisjoint(provenance[column]))
+                    np.testing.assert_array_equal(provenance[column].map(lookup["class"]), provenance["class"])
+                a = lookup.loc[provenance[parents[0]], CHANNELS].to_numpy()
+                if strategy == "smote":
+                    b = lookup.loc[provenance[parents[1]], CHANNELS].to_numpy()
+                    self.assertTrue(provenance["lambda"].between(0, 1).all())
+                    reconstructed = a + provenance["lambda"].to_numpy()[:, None] * (b - a)
+                else:
+                    self.assertTrue(provenance.relative_noise_std.eq(0.02).all())
+                    reconstructed = a + provenance[[f"{channel}_noise" for channel in CHANNELS]].to_numpy()
+                np.testing.assert_allclose(reconstructed, prepared.X_train.iloc[len(lookup):], rtol=1e-10, atol=1e-8)
+                np.testing.assert_array_equal(provenance["class"], prepared.y_train.iloc[len(lookup):])
+        self.assertEqual(len(seen), 816)
 
 
 if __name__ == "__main__":
