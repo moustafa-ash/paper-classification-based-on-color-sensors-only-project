@@ -1,0 +1,126 @@
+model,feature_set,strategy,actual,predicted,count
+Random Forest,clear_normalized,class_weights,black matte paper,black matte paper,67
+Random Forest,clear_normalized,class_weights,black matte paper,cardboard,6
+Random Forest,clear_normalized,class_weights,black matte paper,colored craft paper,4
+Random Forest,clear_normalized,class_weights,black matte paper,glossy paper,1
+Random Forest,clear_normalized,class_weights,black matte paper,white printing paper,3
+Random Forest,clear_normalized,class_weights,cardboard,black matte paper,2
+Random Forest,clear_normalized,class_weights,cardboard,cardboard,80
+Random Forest,clear_normalized,class_weights,cardboard,colored craft paper,2
+Random Forest,clear_normalized,class_weights,cardboard,glossy paper,0
+Random Forest,clear_normalized,class_weights,cardboard,white printing paper,3
+Random Forest,clear_normalized,class_weights,colored craft paper,black matte paper,8
+Random Forest,clear_normalized,class_weights,colored craft paper,cardboard,15
+Random Forest,clear_normalized,class_weights,colored craft paper,colored craft paper,108
+Random Forest,clear_normalized,class_weights,colored craft paper,glossy paper,0
+Random Forest,clear_normalized,class_weights,colored craft paper,white printing paper,0
+Random Forest,clear_normalized,class_weights,glossy paper,black matte paper,3
+Random Forest,clear_normalized,class_weights,glossy paper,cardboard,0
+Random Forest,clear_normalized,class_weights,glossy paper,colored craft paper,0
+Random Forest,clear_normalized,class_weights,glossy paper,glossy paper,31
+Random Forest,clear_normalized,class_weights,glossy paper,white printing paper,17
+Random Forest,clear_normalized,class_weights,white printing paper,black matte paper,6
+Random Forest,clear_normalized,class_weights,white printing paper,cardboard,0
+Random Forest,clear_normalized,class_weights,white printing paper,colored craft paper,1
+Random Forest,clear_normalized,class_weights,white printing paper,glossy paper,19
+Random Forest,clear_normalized,class_weights,white printing paper,white printing paper,75
+Random Forest,combined,class_weights,black matte paper,black matte paper,81
+Random Forest,combined,class_weights,black matte paper,cardboard,0
+Random Forest,combined,class_weights,black matte paper,colored craft paper,0
+Random Forest,combined,class_weights,black matte paper,glossy paper,0
+Random Forest,combined,class_weights,black matte paper,white printing paper,0
+Random Forest,combined,class_weights,cardboard,black matte paper,3
+Random Forest,combined,class_weights,cardboard,cardboard,81
+Random Forest,combined,class_weights,cardboard,colored craft paper,1
+Random Forest,combined,class_weights,cardboard,glossy paper,1
+Random Forest,combined,class_weights,cardboard,white printing paper,1
+Random Forest,combined,class_weights,colored craft paper,black matte paper,5
+Random Forest,combined,class_weights,colored craft paper,cardboard,9
+Random Forest,combined,class_weights,colored craft paper,colored craft paper,104
+Random Forest,combined,class_weights,colored craft paper,glossy paper,0
+Random Forest,combined,class_weights,colored craft paper,white printing paper,13
+Random Forest,combined,class_weights,glossy paper,black matte paper,0
+Random Forest,combined,class_weights,glossy paper,cardboard,0
+Random Forest,combined,class_weights,glossy paper,colored craft paper,0
+Random Forest,combined,class_weights,glossy paper,glossy paper,22
+Random Forest,combined,class_weights,glossy paper,white printing paper,29
+Random Forest,combined,class_weights,white printing paper,black matte paper,0
+Random Forest,combined,class_weights,white printing paper,cardboard,2
+Random Forest,combined,class_weights,white printing paper,colored craft paper,2
+Random Forest,combined,class_weights,white printing paper,glossy paper,21
+Random Forest,combined,class_weights,white printing paper,white printing paper,76
+Random Forest,combined,baseline,black matte paper,black matte paper,81
+Random Forest,combined,baseline,black matte paper,cardboard,0
+Random Forest,combined,baseline,black matte paper,colored craft paper,0
+Random Forest,combined,baseline,black matte paper,glossy paper,0
+Random Forest,combined,baseline,black matte paper,white printing paper,0
+Random Forest,combined,baseline,cardboard,black matte paper,3
+Random Forest,combined,baseline,cardboard,cardboard,81
+Random Forest,combined,baseline,cardboard,colored craft paper,1
+Random Forest,combined,baseline,cardboard,glossy paper,1
+Random Forest,combined,baseline,cardboard,white printing paper,1
+Random Forest,combined,baseline,colored craft paper,black matte paper,5
+Random Forest,combined,baseline,colored craft paper,cardboard,9
+Random Forest,combined,baseline,colored craft paper,colored craft paper,106
+Random Forest,combined,baseline,colored craft paper,glossy paper,0
+Random Forest,combined,baseline,colored craft paper,white printing paper,11
+Random Forest,combined,baseline,glossy paper,black matte paper,0
+Random Forest,combined,baseline,glossy paper,cardboard,0
+Random Forest,combined,baseline,glossy paper,colored craft paper,0
+Random Forest,combined,baseline,glossy paper,glossy paper,17
+Random Forest,combined,baseline,glossy paper,white printing paper,34
+Random Forest,combined,baseline,white printing paper,black matte paper,0
+Random Forest,combined,baseline,white printing paper,cardboard,0
+Random Forest,combined,baseline,white printing paper,colored craft paper,2
+Random Forest,combined,baseline,white printing paper,glossy paper,16
+Random Forest,combined,baseline,white printing paper,white printing paper,83
+Decision Tree,clear_normalized,smote,black matte paper,black matte paper,66
+Decision Tree,clear_normalized,smote,black matte paper,cardboard,4
+Decision Tree,clear_normalized,smote,black matte paper,colored craft paper,4
+Decision Tree,clear_normalized,smote,black matte paper,glossy paper,1
+Decision Tree,clear_normalized,smote,black matte paper,white printing paper,6
+Decision Tree,clear_normalized,smote,cardboard,black matte paper,5
+Decision Tree,clear_normalized,smote,cardboard,cardboard,79
+Decision Tree,clear_normalized,smote,cardboard,colored craft paper,3
+Decision Tree,clear_normalized,smote,cardboard,glossy paper,0
+Decision Tree,clear_normalized,smote,cardboard,white printing paper,0
+Decision Tree,clear_normalized,smote,colored craft paper,black matte paper,7
+Decision Tree,clear_normalized,smote,colored craft paper,cardboard,17
+Decision Tree,clear_normalized,smote,colored craft paper,colored craft paper,107
+Decision Tree,clear_normalized,smote,colored craft paper,glossy paper,0
+Decision Tree,clear_normalized,smote,colored craft paper,white printing paper,0
+Decision Tree,clear_normalized,smote,glossy paper,black matte paper,3
+Decision Tree,clear_normalized,smote,glossy paper,cardboard,0
+Decision Tree,clear_normalized,smote,glossy paper,colored craft paper,0
+Decision Tree,clear_normalized,smote,glossy paper,glossy paper,33
+Decision Tree,clear_normalized,smote,glossy paper,white printing paper,15
+Decision Tree,clear_normalized,smote,white printing paper,black matte paper,7
+Decision Tree,clear_normalized,smote,white printing paper,cardboard,1
+Decision Tree,clear_normalized,smote,white printing paper,colored craft paper,1
+Decision Tree,clear_normalized,smote,white printing paper,glossy paper,22
+Decision Tree,clear_normalized,smote,white printing paper,white printing paper,70
+KNN,clear_normalized,smote,black matte paper,black matte paper,70
+KNN,clear_normalized,smote,black matte paper,cardboard,4
+KNN,clear_normalized,smote,black matte paper,colored craft paper,3
+KNN,clear_normalized,smote,black matte paper,glossy paper,2
+KNN,clear_normalized,smote,black matte paper,white printing paper,2
+KNN,clear_normalized,smote,cardboard,black matte paper,3
+KNN,clear_normalized,smote,cardboard,cardboard,83
+KNN,clear_normalized,smote,cardboard,colored craft paper,1
+KNN,clear_normalized,smote,cardboard,glossy paper,0
+KNN,clear_normalized,smote,cardboard,white printing paper,0
+KNN,clear_normalized,smote,colored craft paper,black matte paper,16
+KNN,clear_normalized,smote,colored craft paper,cardboard,18
+KNN,clear_normalized,smote,colored craft paper,colored craft paper,97
+KNN,clear_normalized,smote,colored craft paper,glossy paper,0
+KNN,clear_normalized,smote,colored craft paper,white printing paper,0
+KNN,clear_normalized,smote,glossy paper,black matte paper,1
+KNN,clear_normalized,smote,glossy paper,cardboard,0
+KNN,clear_normalized,smote,glossy paper,colored craft paper,0
+KNN,clear_normalized,smote,glossy paper,glossy paper,35
+KNN,clear_normalized,smote,glossy paper,white printing paper,15
+KNN,clear_normalized,smote,white printing paper,black matte paper,8
+KNN,clear_normalized,smote,white printing paper,cardboard,1
+KNN,clear_normalized,smote,white printing paper,colored craft paper,0
+KNN,clear_normalized,smote,white printing paper,glossy paper,35
+KNN,clear_normalized,smote,white printing paper,white printing paper,57

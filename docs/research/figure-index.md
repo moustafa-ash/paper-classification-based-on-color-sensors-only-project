@@ -42,3 +42,21 @@ Source: [05_Data_Augmentation.ipynb](../../notebooks/05_Data_Augmentation.ipynb)
 | Real and synthetic sample counts for fold 1 training under each imbalance strategy. | [PNG](../../images/figures/05_fold_1_real_synthetic_counts.png) · [PDF](../../images/figures/05_fold_1_real_synthetic_counts.pdf) |
 
 Gaussian noise levels are exploratory assumptions in the absence of fixed-spot calibration. Synthetic samples add no independent sheets.
+
+## Model Selection
+
+Source: [06_Model_Selection.ipynb](../../notebooks/06_Model_Selection.ipynb).
+Dataset: December 16, 2026 frozen development partition, 451 scans.
+Results use the five fixed development validation folds.
+
+| Draft caption | Files |
+| --- | --- |
+| Mean validation Macro F1 and standard deviation of the seven baseline classifiers using raw sensor features. | [PNG](../../images/figures/06_baseline_model_comparison.png) · [PDF](../../images/figures/06_baseline_model_comparison.pdf) |
+| Mean validation Macro F1 across classifiers and predefined feature sets under baseline training. | [PNG](../../images/figures/06_feature_comparison.png) · [PDF](../../images/figures/06_feature_comparison.pdf) |
+| Random Forest mean validation Macro F1 under four class imbalance strategies using combined and clear-normalized features. | [PNG](../../images/figures/06_imbalance_strategy_comparison.png) · [PDF](../../images/figures/06_imbalance_strategy_comparison.pdf) |
+| Out-of-fold confusion matrix for the leading shortlisted configuration, covering all 451 real development scans. | [PNG](../../images/figures/06_leading_configuration_confusion.png) · [PDF](../../images/figures/06_leading_configuration_confusion.pdf) |
+
+Run record: [model_selection_run.json](../../results/model_selection/model_selection_run.json).
+
+These results are development-validation estimates. No
+independent test measurements were used during model selection.
