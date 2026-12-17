@@ -222,5 +222,36 @@ class TestModelEvaluation(unittest.TestCase):
         )
 
 
+    def test_weighted_gradient_boosting(self):
+
+        result = evaluate_fold(
+            model_name="Gradient Boosting",
+            fold=1,
+            root=DATA_ROOT,
+            strategy="class_weights"
+        )
+
+        self.assertEqual(len(result["y_pred"]), 94)
+        self.assertIsNotNone(result["class_weights"])
+        self.assertEqual(
+            result["metrics"]["synthetic_samples"], 0
+        )
+
+    def test_weighted_adaboost(self):
+
+        result = evaluate_fold(
+            model_name="AdaBoost",
+            fold=1,
+            root=DATA_ROOT,
+            strategy="class_weights"
+        )
+
+        self.assertEqual(len(result["y_pred"]), 94)
+        self.assertIsNotNone(result["class_weights"])
+        self.assertEqual(
+            result["metrics"]["synthetic_samples"], 0
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

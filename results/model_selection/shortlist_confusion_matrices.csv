@@ -99,6 +99,31 @@ Decision Tree,clear_normalized,smote,white printing paper,cardboard,1
 Decision Tree,clear_normalized,smote,white printing paper,colored craft paper,1
 Decision Tree,clear_normalized,smote,white printing paper,glossy paper,22
 Decision Tree,clear_normalized,smote,white printing paper,white printing paper,70
+Gradient Boosting,combined,class_weights,black matte paper,black matte paper,76
+Gradient Boosting,combined,class_weights,black matte paper,cardboard,2
+Gradient Boosting,combined,class_weights,black matte paper,colored craft paper,0
+Gradient Boosting,combined,class_weights,black matte paper,glossy paper,0
+Gradient Boosting,combined,class_weights,black matte paper,white printing paper,3
+Gradient Boosting,combined,class_weights,cardboard,black matte paper,3
+Gradient Boosting,combined,class_weights,cardboard,cardboard,78
+Gradient Boosting,combined,class_weights,cardboard,colored craft paper,2
+Gradient Boosting,combined,class_weights,cardboard,glossy paper,0
+Gradient Boosting,combined,class_weights,cardboard,white printing paper,4
+Gradient Boosting,combined,class_weights,colored craft paper,black matte paper,2
+Gradient Boosting,combined,class_weights,colored craft paper,cardboard,18
+Gradient Boosting,combined,class_weights,colored craft paper,colored craft paper,99
+Gradient Boosting,combined,class_weights,colored craft paper,glossy paper,0
+Gradient Boosting,combined,class_weights,colored craft paper,white printing paper,12
+Gradient Boosting,combined,class_weights,glossy paper,black matte paper,0
+Gradient Boosting,combined,class_weights,glossy paper,cardboard,0
+Gradient Boosting,combined,class_weights,glossy paper,colored craft paper,0
+Gradient Boosting,combined,class_weights,glossy paper,glossy paper,25
+Gradient Boosting,combined,class_weights,glossy paper,white printing paper,26
+Gradient Boosting,combined,class_weights,white printing paper,black matte paper,0
+Gradient Boosting,combined,class_weights,white printing paper,cardboard,2
+Gradient Boosting,combined,class_weights,white printing paper,colored craft paper,2
+Gradient Boosting,combined,class_weights,white printing paper,glossy paper,21
+Gradient Boosting,combined,class_weights,white printing paper,white printing paper,76
 KNN,clear_normalized,smote,black matte paper,black matte paper,70
 KNN,clear_normalized,smote,black matte paper,cardboard,4
 KNN,clear_normalized,smote,black matte paper,colored craft paper,3

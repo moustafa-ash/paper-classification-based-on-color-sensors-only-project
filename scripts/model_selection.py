@@ -7,7 +7,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import (
+    RandomForestClassifier,
+    GradientBoostingClassifier,
+    AdaBoostClassifier
+)
 from sklearn.naive_bayes import GaussianNB
 
 from sklearn.metrics import (
@@ -48,7 +52,9 @@ MODELS = (
     "SVM",
     "Decision Tree",
     "Random Forest",
-    "Gaussian Naive Bayes"
+    "Gaussian Naive Bayes",
+    "Gradient Boosting",
+    "AdaBoost"
 )
 
 
@@ -105,6 +111,20 @@ def create_model(
 
     if model_name == "Gaussian Naive Bayes":
         return GaussianNB()
+
+    if model_name == "Gradient Boosting":
+        return GradientBoostingClassifier(
+            n_estimators=100,
+            learning_rate=0.1,
+            random_state=random_state
+        )
+
+    if model_name == "AdaBoost":
+        return AdaBoostClassifier(
+            n_estimators=50,
+            learning_rate=1.0,
+            random_state=random_state
+        )
 
     raise ValueError(
         f"Unknown model: {model_name}"
@@ -179,7 +199,11 @@ def evaluate_fold(
 
     # 4. Train classifier
     if (
-        model_name == "Gaussian Naive Bayes"
+        model_name in (
+            "Gaussian Naive Bayes",
+            "Gradient Boosting",
+            "AdaBoost"
+        )
         and strategy == "class_weights"
     ):
         sample_weights = y_train.map(
@@ -448,7 +472,8 @@ SHORTLIST_CONFIGS = (
     ("Random Forest", "combined", "class_weights"),
     ("Random Forest", "combined", "baseline"),
     ("Decision Tree", "clear_normalized", "smote"),
-    ("KNN", "clear_normalized", "smote")
+    ("KNN", "clear_normalized", "smote"),
+    ("Gradient Boosting", "combined", "class_weights")
 )
 
 
