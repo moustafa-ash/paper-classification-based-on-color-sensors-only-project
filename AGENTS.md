@@ -49,5 +49,6 @@ Apply augmentation only to the training portion of each fold, after splitting. R
 
 - Give notebooks numbered, descriptive names and verify that they run from top to bottom in a fresh kernel. Use relative paths and reuse the fitted preprocessing and model pipeline for evaluation.
 - Save metrics and run records under [`results/`](results/) and paper figures under [`images/figures/`](images/figures/). Record unsuccessful experiments and link reported figures and tables to their run, dataset version, and Git commit.
+- Save each notebook figure before displaying it, using a descriptive notebook-prefixed filename, a 300 DPI PNG and a vector PDF in `images/figures/`. Identify the cohort and any selected fold in its caption. Update the [research figure index](docs/research/figure-index.md) when figures are added.
 - Put the paper under [`docs/research/`](docs/research/) and follow the IEEE conference template linked in the README. Number citations in order of first appearance. Place figure captions below figures and table titles above tables.
 - Describe the apparatus, class definitions, sample collection, evaluation, results, biases, and limits on generalization. Answer the research question within the conditions tested and base each claim on the recorded evidence.
