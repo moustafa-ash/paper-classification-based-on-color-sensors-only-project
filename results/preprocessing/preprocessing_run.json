@@ -14,7 +14,7 @@
         }
     },
     "environment": {
-        "Python": "3.14.4",
+        "Python": "3.14.7",
         "NumPy": "2.5.5",
         "Pandas": "3.1.2",
         "Matplotlib": "3.11.2",
@@ -939,16 +939,16 @@
     ],
     "implementation_fingerprints": {
         "scripts/preprocessing.py": "b4a3230a72ad3283285e5c6a77c4fb3cf724202f080e825c6668e5736ba333e3",
-        "tests/test_preprocessing.py": "4b8d16a32eefd45d81f31a9a41f3e4de0626d569f8d523ebb2452da88dca6ff9"
+        "scripts/augmentation.py": "4f5e27d601e45940b57a2da2586f8333b1057673d9c5f39e5f8753d5f81f4342",
+        "tests/test_preprocessing.py": "771c158460674ec2d952af535d8c876d9f0187003c1247dc9ab3b916ea5f19db"
     },
     "verification": {
         "verified_preprocessing_configurations": 100,
-        "recorded_individual_tests_passed": 13,
-        "recorded_combined_tests_passed": 14,
-        "recorded_integrated_configurations": 400,
-        "recorded_integration_runtime_seconds": 8.725,
-        "augmentation_commit": "a67baae5ee74eeb293101a500bff3b74e26798e7",
-        "integration_test_environment": "Isolated temporary development directory",
+        "preprocessing_tests": {
+            "run": 14,
+            "passed": 14,
+            "skipped": {}
+        },
         "holdout_readings_used": false,
         "model_training_performed": false
     }

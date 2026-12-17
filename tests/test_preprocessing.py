@@ -27,7 +27,7 @@ class TestPreprocessing(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
 
-        development, _ = load_development()
+        development, cls.manifest = load_development()
 
         cls.X = development[CHANNELS].copy()
         cls.y = development["class"].copy()
@@ -358,100 +358,42 @@ class TestPreprocessing(unittest.TestCase):
     )
     def test_augmentation_integration(self):
 
-        from scripts.augmentation import (
-            apply_baseline,
-            get_class_weights,
-            apply_smote_with_provenance,
-            apply_gaussian_noise_with_provenance
-        )
+        from scripts.augmentation import prepare_fold
+        from scripts.preprocessing import create_scaler
 
         configurations = 0
-
         source_ids = (
             self.development["source_file"].astype(str)
             + ":"
             + self.development["source_row"].astype(str)
         )
+        test_rows = self.manifest.loc[self.manifest.partition.eq("test")]
+        holdout_sources = set(test_rows.source_file + ":" + test_rows.source_row.astype(str))
 
         for fold in range(1, 6):
-
             train_mask = self.folds != fold
             val_mask = self.folds == fold
+            X_val = self.X.loc[val_mask]
+            y_val = self.y.loc[val_mask]
+            train_sources = set(source_ids.loc[train_mask])
+            validation_sources = set(source_ids.loc[val_mask])
 
-            X_train = self.X.loc[train_mask].copy()
-            y_train = self.y.loc[train_mask].copy()
+            for strategy in ("baseline", "class_weights", "smote", "gaussian"):
+                prepared = prepare_fold(fold, strategy)
+                X_aug, y_aug = prepared.X_train, prepared.y_train
+                pd.testing.assert_frame_equal(prepared.X_validation, X_val, check_exact=True)
+                pd.testing.assert_series_equal(prepared.y_validation, y_val)
 
-            X_val = self.X.loc[val_mask].copy()
-            X_val_original = X_val.copy(deep=True)
+                if strategy == "class_weights":
+                    self.assertEqual(set(prepared.class_weights), set(self.y.loc[train_mask]))
 
-            train_sources = source_ids.loc[train_mask]
-            val_sources = source_ids.loc[val_mask]
-
-            # Baseline
-            X_base, y_base = apply_baseline(
-                X_train,
-                y_train
-            )
-
-            # Class weights
-            weights = get_class_weights(y_train)
-
-            self.assertEqual(
-                set(weights),
-                set(y_train.unique())
-            )
-
-            # SMOTE
-            X_smote, y_smote, smote_provenance = (
-                apply_smote_with_provenance(
-                    X_train,
-                    y_train,
-                    train_sources,
-                    fold=fold
-                )
-            )
-
-            # Gaussian noise
-            X_gaussian, y_gaussian, gaussian_provenance = (
-                apply_gaussian_noise_with_provenance(
-                    X_train,
-                    y_train,
-                    train_sources,
-                    fold=fold
-                )
-            )
-
-            # Verify synthetic sample sources
-            for column in ["source_id_a", "source_id_b"]:
-
-                self.assertTrue(
-                    smote_provenance[column]
-                    .isin(train_sources).all()
-                )
-
-                self.assertFalse(
-                    smote_provenance[column]
-                    .isin(val_sources).any()
-                )
-
-            self.assertTrue(
-                gaussian_provenance["source_id"]
-                .isin(train_sources).all()
-            )
-
-            self.assertFalse(
-                gaussian_provenance["source_id"]
-                .isin(val_sources).any()
-            )
-
-            strategies = {
-                "baseline": (X_base, y_base),
-                "class_weights": (X_base, y_base),
-                "smote": (X_smote, y_smote),
-                "gaussian": (X_gaussian, y_gaussian)
-            }
-
-            for strategy, (X_aug, y_aug) in strategies.items():
+                if prepared.provenance is not None:
+                    parents = ("source_id_a", "source_id_b") if strategy == "smote" else ("source_id",)
+                    self.assertEqual(len(prepared.provenance), len(X_aug) - int(train_mask.sum()))
+                    for parent in parents:
+                        sources = set(prepared.provenance[parent])
+                        self.assertTrue(sources.issubset(train_sources))
+                        self.assertTrue(sources.isdisjoint(validation_sources | holdout_sources))
 
                 self.assertEqual(len(X_aug), len(y_aug))
 
@@ -468,7 +410,7 @@ class TestPreprocessing(unittest.TestCase):
 
                             train, val, pipeline = preprocess_fold(
                                 X_aug,
-                                X_val,
+                                prepared.X_validation,
                                 feature_set=feature_set,
                                 scaling=method
                             )
@@ -499,41 +441,20 @@ class TestPreprocessing(unittest.TestCase):
 
                             # Independently verify preprocessing
                             # learned from augmented training only
-                            expected_train = select_features(
-                                X_aug,
-                                feature_set
-                            )
-
-                            from scripts.preprocessing import (
-                                create_scaler
-                            )
-
+                            expected_train = select_features(X_aug, feature_set)
+                            expected_val = select_features(X_val, feature_set)
                             expected_scaler = create_scaler(method)
-
                             if expected_scaler is not None:
+                                expected_train = expected_scaler.fit_transform(expected_train)
+                                expected_val = expected_scaler.transform(expected_val)
 
-                                expected_train = (
-                                    expected_scaler.fit_transform(
-                                        expected_train
-                                    )
-                                )
-
-                            pd.testing.assert_frame_equal(
-                                train,
-                                expected_train
-                            )
-
-                            pd.testing.assert_frame_equal(
-                                pipeline.transform(X_val),
-                                val
-                            )
+                            pd.testing.assert_frame_equal(train, expected_train)
+                            pd.testing.assert_frame_equal(val, expected_val)
 
                             configurations += 1
 
-            pd.testing.assert_frame_equal(
-                X_val,
-                X_val_original
-            )
+                pd.testing.assert_frame_equal(prepared.X_validation, X_val, check_exact=True)
+                pd.testing.assert_series_equal(prepared.y_validation, y_val)
 
             print(f"Fold {fold}: Augmentation integration passed.")
 

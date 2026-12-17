@@ -32,6 +32,15 @@ class DevelopmentDataTests(unittest.TestCase):
         extracted = self.root / "unpacked"
         with ZipFile(bundle) as archive:
             self.assertEqual(set(archive.namelist()), {path.as_posix() for path in release.BUNDLE_FILES})
+            self.assertTrue({
+                "notebooks/04_Preprocessing.ipynb", "scripts/preprocessing.py", "tests/test_preprocessing.py",
+                "notebooks/05_Data_Augmentation.ipynb", "scripts/augmentation.py",
+                "requirements-augmentation.txt", "tests/test_augmentation.py",
+            }.issubset(archive.namelist()))
+            for path in (release.PREPROCESSING_NOTEBOOK, release.AUGMENTATION_NOTEBOOK):
+                notebook = json.loads(archive.read(path.as_posix()))
+                self.assertTrue(all(not cell["outputs"] and cell["execution_count"] is None
+                                    for cell in notebook["cells"] if cell["cell_type"] == "code"))
             archive.extractall(extracted)
 
         result = subprocess.run(
