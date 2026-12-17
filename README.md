@@ -103,13 +103,33 @@ Use Python 3.11 or later with NumPy, pandas 2.0 or later, Matplotlib 3.10 or lat
 
 For each validation fold, train on the other four development folds. The folds balance class counts while keeping each known sheet together. The 250 unknown IDs receive scan-level assignments, so repeated positions may cross folds and inflate validation estimates. Only the reserved sheets support claims about unseen sheets. Use the four channels and their derivatives as predictors. Exclude the manifest, audit fields, sheet IDs, colors and timestamps. Fit all learned preprocessing and augmentation within training folds.
 
+## Notebook figures
+
+The figures below show the historical training snapshot and selected development analyses. The [research figure index](docs/research/figure-index.md) lists all nine figures, their notebooks, datasets and PDF versions. Run the notebooks to regenerate the PNG and PDF files in [`images/figures/`](images/figures/).
+
+**Raw sensor readings by class**, 312-scan December 14 training snapshot. [All figures from the initial EDA](docs/research/figure-index.md#initial-eda).
+
+![Raw sensor distributions by paper class](images/figures/01_raw_sensor_distributions.png)
+
+**Development scans with recorded and unknown sheet IDs**, 451-scan development set. [All figures from the final EDA](docs/research/figure-index.md#final-eda).
+
+![Development scans by class and sheet ID coverage](images/figures/03_development_sheet_coverage.png)
+
+**Feature scaling comparison**, fold 1 training data using the combined feature set. [Preprocessing figure](docs/research/figure-index.md#preprocessing).
+
+![Fold 1 training feature scaling comparison](images/figures/04_fold_1_scaling_comparison.png)
+
+**Real and synthetic training samples**, fold 1 imbalance-strategy examples. [All augmentation figures](docs/research/figure-index.md#augmentation).
+
+![Fold 1 real and synthetic training samples](images/figures/05_fold_1_real_synthetic_counts.png)
+
 ## Repository layout
 
 | Directory | Purpose |
 | --- | --- |
 | [Hardware and data collection](#hardware-and-data-collection) | Wiring, firmware and collection instructions |
 | [`docs/research/`](docs/research/) | IEEE-format research paper and supporting notes |
-| [`images/hardware/`](images/hardware/) and [`images/figures/`](images/figures/) | Wiring reference and future research figures |
+| [`images/hardware/`](images/hardware/) and [`images/figures/`](images/figures/) | Wiring reference and notebook figures |
 | [`scripts/`](scripts/) and [`arduino/`](arduino/) | Collection logger and ESP32 firmware |
 | [`notebooks/`](notebooks/) | Exploratory analysis and experiment notebooks |
 | [`data/data_raw/`](data/data_raw/), [`data/data_clean/`](data/data_clean/), and [`data/data_preprocessed/`](data/data_preprocessed/) | Original scans, cleaned data, and derived data |

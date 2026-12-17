@@ -61,6 +61,13 @@ from scripts import development_data
 assert Path(development_data.__file__).resolve().is_relative_to(Path.cwd().resolve())
 assert len(scope["dev"]) == 451
 assert scope["FINAL_EVALUATION_COMPLETE"] is False
+figures = Path("images/figures")
+expected = {f"{name}.{extension}" for name in (
+    "03_development_sheet_coverage", "03_development_sensor_distributions",
+    "03_development_channel_ratios",
+) for extension in ("png", "pdf")}
+assert {path.name for path in figures.iterdir()} == expected
+assert all((figures / name).stat().st_size > 0 for name in expected)
 """],
             cwd=extracted, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=60,
