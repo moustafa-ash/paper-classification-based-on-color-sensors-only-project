@@ -1,0 +1,42 @@
+{
+  "author": "Jana Bassem",
+  "starting_commit": "0de1f6ad44a82b914070bd2a31db127ebaeae87e",
+  "tracked_file_changes": 0,
+  "staged_file_changes": 0,
+  "independent_test_samples_used": 0,
+  "tuning_trials_verified": 144,
+  "fold_fits_verified": 720,
+  "all_baselines_reproduced_exactly": true,
+  "test_suites": {
+    "preprocessing_augmentation": {
+      "passed": 29,
+      "failed": 0
+    },
+    "model_selection": {
+      "passed": 13,
+      "failed": 0
+    },
+    "model_evaluation": {
+      "passed": 16,
+      "failed": 0
+    }
+  },
+  "total_tests_passed": 58,
+  "notebooks": {
+    "07_Hyperparameter_Tuning.ipynb": {
+      "executed_code_cells": 5,
+      "all_have_outputs": true,
+      "errors": 0
+    },
+    "08_Final_Evaluation.ipynb": {
+      "executed_code_cells": 3,
+      "all_have_outputs": true,
+      "errors": 0
+    }
+  },
+  "figure_files_verified": 8,
+  "model_sha256": "29706c210d5269ef7b2f087d48afcb491bd6de28a944864d5bd8babc3651d046",
+  "selection_sha256": "44a99666cf849dd0514f9fbdaf5a4b400daad86c235a41e7b3b86a85ec038867",
+  "model_reload_and_example_inference_verified": true,
+  "independent_evaluation_status": "pending owner authorization"
+}

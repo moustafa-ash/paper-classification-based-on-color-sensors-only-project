@@ -1,0 +1,30 @@
+{
+  "candidate_id": "C03",
+  "dataset_version": "2026-12-16",
+  "development_sha256": "1a8b83a8f6d4b42657f72b577ba73f8e3b0dba55a83b92d8dacf607285235ee5",
+  "feature_set": "combined",
+  "independent_test_samples_used": 0,
+  "limitations": "Development results are scan-level selection estimates, not independent performance estimates. Model and hyperparameter selection reuse the same five frozen folds; 250 legacy scans have unknown sheet identities. Independent evaluation across 11 sheets is a pilot under sampled lighting, distance, paper colors and finishes; correlated scans are not independent sheets.",
+  "manifest_sha256": "503e1620dddbb682b70b7c16945b020f2f7d0eeee521a0d0d471ba6e493a1009",
+  "mean_accuracy": 0.8252423831912237,
+  "mean_glossy_recall": 0.3563636363636363,
+  "mean_macro_f1": 0.7842448906308752,
+  "mean_macro_precision": 0.8053780922018909,
+  "mean_macro_recall": 0.7893619800678623,
+  "model": "Random Forest",
+  "parameters": {
+    "max_depth": 12,
+    "max_features": "sqrt",
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "n_estimators": 200
+  },
+  "random_state": 42,
+  "scaling": "standard",
+  "selection_rationale": "Rank 1 of six candidates by predefined validation rule; mean Macro F1 0.784245, SD 0.044665, glossy recall 0.356364.",
+  "selection_rule": "Highest mean validation Macro F1; ties: lower sample SD, higher glossy recall, higher accuracy, stable trial ID.",
+  "starting_git_commit": "0de1f6ad44a82b914070bd2a31db127ebaeae87e",
+  "std_macro_f1": 0.044664897191949875,
+  "strategy": "baseline",
+  "trial_id": "C03-T03"
+}
