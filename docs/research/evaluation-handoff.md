@@ -1,6 +1,6 @@
 # December 16 development and evaluation handoff
 
-The development bundle contains 451 real scans, the frozen split manifest, the loader, and the final EDA and augmentation notebooks. It includes the augmentation module, tests and pinned requirements. The manifest describes 80 reserved scans on 11 sheets using source keys, paper classes and sheet IDs. It contains no test readings or audit flags.
+The development bundle contains 451 real scans, the frozen split manifest, the loader, and the final EDA, preprocessing and augmentation notebooks. It includes the preprocessing and augmentation modules, tests and pinned requirements. The manifest describes 80 reserved scans on 11 sheets using source keys, paper classes and sheet IDs. It contains no test readings or audit flags.
 
 ## Development
 
@@ -27,21 +27,26 @@ From the extracted bundle root, install the tested environment using Python 3.14
 
 ```sh
 python -m pip install -r requirements-augmentation.txt
-python -m unittest discover -s tests -p "test_augmentation.py" -v
+python -m unittest discover -s tests -v
 ```
 
-Select that Python environment as the kernel and run `notebooks/05_Data_Augmentation.ipynb`
-from the extracted root or its `notebooks` directory. The requirements pin imbalanced-learn
-and scikit-learn because SMOTE provenance uses an internal imbalanced-learn hook.
+Select that Python environment as the kernel and run `notebooks/04_Preprocessing.ipynb`
+and `notebooks/05_Data_Augmentation.ipynb` from the extracted root or its `notebooks`
+directory. The preprocessing notebook runs the integration tests and writes the current
+verification to `results/preprocessing/preprocessing_run.json`. The requirements pin
+imbalanced-learn and scikit-learn because SMOTE provenance uses an internal imbalanced-learn hook.
 
 Prepare each experiment through the verified fold entry point.
 
 ```python
 from scripts.augmentation import prepare_fold
+from scripts.preprocessing import preprocess_fold
 
 fold = prepare_fold(1, "smote")
-X_train, y_train = fold.X_train, fold.y_train
-X_validation, y_validation = fold.X_validation, fold.y_validation
+X_train, X_validation, pipeline = preprocess_fold(
+    fold.X_train, fold.X_validation, feature_set="combined", scaling="standard"
+)
+y_train, y_validation = fold.y_train, fold.y_validation
 ```
 
 Choose `"baseline"`, `"class_weights"`, `"smote"`, or `"gaussian"`. The weighted

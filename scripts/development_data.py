@@ -23,6 +23,7 @@ MANIFEST = Path("data/audit/split_manifest.csv")
 DEVELOPMENT = Path("data/data_clean/development_scans_clean.csv")
 TEST = Path("data/data_clean/test_scans_clean.csv")
 EDA_NOTEBOOK = Path("notebooks/03_final_eda.ipynb")
+PREPROCESSING_NOTEBOOK = Path("notebooks/04_Preprocessing.ipynb")
 AUGMENTATION_NOTEBOOK = Path("notebooks/05_Data_Augmentation.ipynb")
 TRAIN_SOURCE = "training_scans.csv"
 BATCH_SOURCE = "paper_scans_test.csv"
@@ -35,9 +36,9 @@ FROZEN_SHA256 = {
     TEST: "ae96b61909d50f3213ef60784570813cff362f29e7f033b9da555719d9590e3f",
 }
 BUNDLE_FILES = (
-    DEVELOPMENT, MANIFEST, EDA_NOTEBOOK, AUGMENTATION_NOTEBOOK,
-    Path("scripts/development_data.py"), Path("scripts/augmentation.py"),
-    Path("requirements-augmentation.txt"), Path("tests/test_augmentation.py"),
+    DEVELOPMENT, MANIFEST, EDA_NOTEBOOK, PREPROCESSING_NOTEBOOK, AUGMENTATION_NOTEBOOK,
+    Path("scripts/development_data.py"), Path("scripts/augmentation.py"), Path("scripts/preprocessing.py"),
+    Path("requirements-augmentation.txt"), Path("tests/test_augmentation.py"), Path("tests/test_preprocessing.py"),
     Path("docs/research/evaluation-handoff.md"),
 )
 
@@ -127,10 +128,11 @@ def write_bundle(output, root=ROOT):
         path: verified_bytes(root, path) if path in FROZEN_SHA256 else (root / path).read_bytes()
         for path in BUNDLE_FILES
     }
-    notebook = json.loads(contents[EDA_NOTEBOOK])
+    notebooks = {path: json.loads(contents[path])
+                 for path in (EDA_NOTEBOOK, PREPROCESSING_NOTEBOOK, AUGMENTATION_NOTEBOOK)}
     code = [
         (cell.get("id"), ast.parse("".join(cell["source"])))
-        for cell in notebook["cells"]
+        for cell in notebooks[EDA_NOTEBOOK]["cells"]
         if cell["cell_type"] == "code"
     ]
     inputs = next(tree for cell_id, tree in code if cell_id == "inputs")
@@ -151,8 +153,7 @@ def write_bundle(output, root=ROOT):
     )
     if not disabled or writes != 1:
         raise ValueError("Disable the final comparison before exporting the development bundle")
-    for path, notebook in ((EDA_NOTEBOOK, notebook),
-                           (AUGMENTATION_NOTEBOOK, json.loads(contents[AUGMENTATION_NOTEBOOK]))):
+    for path, notebook in notebooks.items():
         for cell in notebook["cells"]:
             if cell["cell_type"] == "code":
                 cell.update(outputs=[], execution_count=None)

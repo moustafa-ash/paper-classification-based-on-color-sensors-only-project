@@ -1,0 +1,955 @@
+{
+    "dataset": {
+        "development_samples": 451,
+        "original_features": [
+            "red_hz",
+            "green_hz",
+            "blue_hz",
+            "clear_hz"
+        ],
+        "number_of_classes": 5,
+        "fingerprints": {
+            "development_scans_clean.csv": "1a8b83a8f6d4b42657f72b577ba73f8e3b0dba55a83b92d8dacf607285235ee5",
+            "split_manifest.csv": "503e1620dddbb682b70b7c16945b020f2f7d0eeee521a0d0d471ba6e493a1009"
+        }
+    },
+    "environment": {
+        "Python": "3.14.7",
+        "NumPy": "2.5.5",
+        "Pandas": "3.1.2",
+        "Matplotlib": "3.11.2",
+        "Scikit-learn": "1.10.0",
+        "Imbalanced-learn": "0.14.2",
+        "Random State": 42
+    },
+    "feature_sets": {
+        "raw": [
+            "red_hz",
+            "green_hz",
+            "blue_hz",
+            "clear_hz"
+        ],
+        "intensity_only": [
+            "clear_hz"
+        ],
+        "relative_rgb": [
+            "red_proportion",
+            "green_proportion"
+        ],
+        "clear_normalized": [
+            "red_clear_ratio",
+            "green_clear_ratio",
+            "blue_clear_ratio"
+        ],
+        "combined": [
+            "clear_hz",
+            "red_proportion",
+            "green_proportion"
+        ]
+    },
+    "scaling_methods": [
+        "none",
+        "standard",
+        "minmax",
+        "robust"
+    ],
+    "fold_summary": [
+        {
+            "Fold": 1,
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Training Classes": 5,
+            "Validation Classes": 5
+        },
+        {
+            "Fold": 2,
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Training Classes": 5,
+            "Validation Classes": 5
+        },
+        {
+            "Fold": 3,
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Training Classes": 5,
+            "Validation Classes": 5
+        },
+        {
+            "Fold": 4,
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Training Classes": 5,
+            "Validation Classes": 5
+        },
+        {
+            "Fold": 5,
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Training Classes": 5,
+            "Validation Classes": 5
+        }
+    ],
+    "quality_summary": [
+        {
+            "Check": "Development observations",
+            "Count": 451
+        },
+        {
+            "Check": "Missing sensor values",
+            "Count": 0
+        },
+        {
+            "Check": "Nonfinite sensor values",
+            "Count": 0
+        },
+        {
+            "Check": "Nonpositive sensor values",
+            "Count": 0
+        },
+        {
+            "Check": "Duplicate sensor-and-class rows beyond first",
+            "Count": 0
+        },
+        {
+            "Check": "Duplicate source identities",
+            "Count": 0
+        },
+        {
+            "Check": "Unknown sheet IDs",
+            "Count": 250
+        },
+        {
+            "Check": "Outside descriptive consistency range",
+            "Count": 6
+        },
+        {
+            "Check": "Observations removed",
+            "Count": 0
+        }
+    ],
+    "class_distribution": {
+        "colored craft paper": 131,
+        "white printing paper": 101,
+        "cardboard": 87,
+        "black matte paper": 81,
+        "glossy paper": 51
+    },
+    "preprocessing_configurations": [
+        {
+            "Fold": 1,
+            "Feature Set": "raw",
+            "Scaling": "none",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 4
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "raw",
+            "Scaling": "standard",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 4
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "raw",
+            "Scaling": "minmax",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 4
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "raw",
+            "Scaling": "robust",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 4
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "intensity_only",
+            "Scaling": "none",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 1
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "intensity_only",
+            "Scaling": "standard",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 1
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "intensity_only",
+            "Scaling": "minmax",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 1
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "intensity_only",
+            "Scaling": "robust",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 1
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "relative_rgb",
+            "Scaling": "none",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 2
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "relative_rgb",
+            "Scaling": "standard",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 2
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "relative_rgb",
+            "Scaling": "minmax",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 2
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "relative_rgb",
+            "Scaling": "robust",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 2
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "clear_normalized",
+            "Scaling": "none",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "clear_normalized",
+            "Scaling": "standard",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "clear_normalized",
+            "Scaling": "minmax",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "clear_normalized",
+            "Scaling": "robust",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "combined",
+            "Scaling": "none",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "combined",
+            "Scaling": "standard",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "combined",
+            "Scaling": "minmax",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 1,
+            "Feature Set": "combined",
+            "Scaling": "robust",
+            "Training Samples": 357,
+            "Validation Samples": 94,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "raw",
+            "Scaling": "none",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 4
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "raw",
+            "Scaling": "standard",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 4
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "raw",
+            "Scaling": "minmax",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 4
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "raw",
+            "Scaling": "robust",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 4
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "intensity_only",
+            "Scaling": "none",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 1
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "intensity_only",
+            "Scaling": "standard",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 1
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "intensity_only",
+            "Scaling": "minmax",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 1
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "intensity_only",
+            "Scaling": "robust",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 1
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "relative_rgb",
+            "Scaling": "none",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 2
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "relative_rgb",
+            "Scaling": "standard",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 2
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "relative_rgb",
+            "Scaling": "minmax",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 2
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "relative_rgb",
+            "Scaling": "robust",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 2
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "clear_normalized",
+            "Scaling": "none",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "clear_normalized",
+            "Scaling": "standard",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "clear_normalized",
+            "Scaling": "minmax",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "clear_normalized",
+            "Scaling": "robust",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "combined",
+            "Scaling": "none",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "combined",
+            "Scaling": "standard",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "combined",
+            "Scaling": "minmax",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 2,
+            "Feature Set": "combined",
+            "Scaling": "robust",
+            "Training Samples": 361,
+            "Validation Samples": 90,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "raw",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "raw",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "raw",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "raw",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "intensity_only",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "intensity_only",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "intensity_only",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "intensity_only",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "relative_rgb",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "relative_rgb",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "relative_rgb",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "relative_rgb",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "clear_normalized",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "clear_normalized",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "clear_normalized",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "clear_normalized",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "combined",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "combined",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "combined",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 3,
+            "Feature Set": "combined",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "raw",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "raw",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "raw",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "raw",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "intensity_only",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "intensity_only",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "intensity_only",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "intensity_only",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "relative_rgb",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "relative_rgb",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "relative_rgb",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "relative_rgb",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "clear_normalized",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "clear_normalized",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "clear_normalized",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "clear_normalized",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "combined",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "combined",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "combined",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 4,
+            "Feature Set": "combined",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "raw",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "raw",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "raw",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "raw",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 4
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "intensity_only",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "intensity_only",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "intensity_only",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "intensity_only",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 1
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "relative_rgb",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "relative_rgb",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "relative_rgb",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "relative_rgb",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 2
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "clear_normalized",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "clear_normalized",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "clear_normalized",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "clear_normalized",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "combined",
+            "Scaling": "none",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "combined",
+            "Scaling": "standard",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "combined",
+            "Scaling": "minmax",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        },
+        {
+            "Fold": 5,
+            "Feature Set": "combined",
+            "Scaling": "robust",
+            "Training Samples": 362,
+            "Validation Samples": 89,
+            "Features": 3
+        }
+    ],
+    "implementation_fingerprints": {
+        "scripts/preprocessing.py": "b4a3230a72ad3283285e5c6a77c4fb3cf724202f080e825c6668e5736ba333e3",
+        "scripts/augmentation.py": "4f5e27d601e45940b57a2da2586f8333b1057673d9c5f39e5f8753d5f81f4342",
+        "tests/test_preprocessing.py": "771c158460674ec2d952af535d8c876d9f0187003c1247dc9ab3b916ea5f19db"
+    },
+    "verification": {
+        "verified_preprocessing_configurations": 100,
+        "preprocessing_tests": {
+            "run": 14,
+            "passed": 14,
+            "skipped": {}
+        },
+        "holdout_readings_used": false,
+        "model_training_performed": false
+    }
+}
