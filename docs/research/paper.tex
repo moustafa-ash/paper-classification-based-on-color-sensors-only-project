@@ -1,0 +1,63 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\graphicspath{{../../images/figures/}}
+\begin{document}
+\title{Classifying Five Paper Types Using Four Low-Cost Color Sensor Channels}
+\author{\IEEEauthorblockN{Course project team}
+\IEEEauthorblockA{Author order and affiliations pending team confirmation}}
+\maketitle
+\begin{abstract}
+We study whether a low-cost color sensor can classify five paper types from red, green, blue, and clear frequency readings. On 451 development scans, the selected random forest achieved 78.42\% mean macro F1 and 82.52\% mean accuracy across five fixed validation folds. Glossy paper was particularly difficult to distinguish from white printing paper. These are development estimates following model selection. Independent evaluation on 80 scans from 11 reserved sheets is pending.
+\end{abstract}
+\begin{IEEEkeywords}
+paper classification, color sensing, random forest, grouped validation
+\end{IEEEkeywords}
+\section{Introduction}
+A low-cost optical sensor could provide input for paper sorting if its readings distinguish the materials encountered at the sorting station. We ask whether four frequency channels distinguish black matte paper, cardboard, colored craft paper, glossy paper, and white printing paper.
+\section{Related Work}
+Random forests combine randomized decision trees \cite{breiman}. We compare this ensemble with simpler baselines and other classifiers. Synthetic Minority Over-sampling Technique (SMOTE) augments minority classes by interpolation \cite{chawla}. We compare it with class weighting and exploratory Gaussian perturbation on matched folds.
+\section{Methods}
+\subsection{Apparatus and Dataset}
+An ESP32 records red, green, blue, and clear output frequencies from the TCS3200 color sensor on a GY-31 module. Operators assign paper-type labels to spot measurements. The collection team must confirm the actual illumination, distance, and sensor geometry before submission.
+
+The frozen December 16 release contains 531 scans, including 451 for development and 80 from 11 reserved sheets. The five development folds contain 94, 90, 89, 89, and 89 scans. Each known sheet stays within one partition and fold. The 250 legacy scans have unknown sheet identities and colors. Predictors are restricted to the four sensor channels and their derivatives.
+\subsection{Model Selection}
+We screened nine classifiers, five feature sets, and four imbalance strategies. Compatibility constraints yielded 156 configurations. Learned transformations and resampling used training observations only. Validation used original scans. SMOTE used training neighbors, and Gaussian perturbation assumed a relative noise scale of 2\% because fixed-spot calibration was unavailable.
+
+We tuned six candidates selected for performance, consistency, glossy recall, and model diversity. The search evaluated 144 trials on the same five folds. Mean macro F1 determined ranking. The selected random forest used 200 trees, maximum depth 12, square-root feature sampling, and seed 42. Its inputs were clear frequency and the red and green fractions of total RGB frequency. We fitted scaling and the classifier on all 451 development scans.
+\section{Results}
+\begin{table}[htbp]
+\caption{Mean development validation performance}
+\centering
+\begin{tabular}{lrr}
+\hline
+Configuration & Macro F1 (\%) & Accuracy (\%)\\
+\hline
+Majority baseline & 9.00 & 29.05\\
+Best original macro F1 & 77.76 & 80.12\\
+Original C03 & 77.47 & 81.64\\
+Tuned C02 & 78.23 & 81.64\\
+Selected C03-T03 & 78.42 & 82.52\\
+\hline
+\end{tabular}
+\end{table}
+
+For the unweighted random forest, clear frequency alone yielded 45.58\% macro F1. Relative RGB yielded 68.09\%, and their combined representation yielded 77.47\% before tuning. The selected model's macro F1 varied by 4.47 percentage points in standard deviation across folds. Of 51 glossy development scans, 18 were classified correctly and 33 as white printing paper.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{07_selected_per_class_metrics.pdf}
+\caption{Pooled out-of-fold precision, recall, and F1 for the selected pipeline on the development partition.}
+\end{figure}
+\subsection{Independent Evaluation}
+Pending the authorized run. Report accuracy, macro F1, per-class metrics, the labeled confusion matrix, and accuracy for each reserved sheet.
+\section{Discussion}
+Both reflected intensity and relative channel information helped distinguish the development samples. Color, material, finish, and acquisition conditions may affect the signal together. The cause of glossy-paper errors remains undetermined. The winning model's 0.19-point macro F1 lead over C02 is small relative to the observed fold variability.
+
+Unknown legacy sheet identities allow correlated scans to cross development folds. Reusing the folds for screening and tuning can inflate estimates for unseen sheets. The Windows replay reproduced the overall winner but differed on some trials. Synthetic samples add no independent sheets. The reserved cohort contains two or three sheets per class and supports a pilot assessment under the sampled conditions.
+\section{Conclusion}
+The development experiment supports further evaluation of four-channel sensing for the five-class task. Glossy paper remains a weakness. Independent results are required to assess performance on new sheets.
+\begin{thebibliography}{00}
+\bibitem{breiman} L. Breiman, Random forests, \emph{Machine Learning}, vol. 45, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+\bibitem{chawla} N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, SMOTE: Synthetic minority over-sampling technique, \emph{J. Artif. Intell. Res.}, vol. 16, pp. 321--357, 2002, doi: 10.1613/jair.953.
+\end{thebibliography}
+\end{document}

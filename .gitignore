@@ -21,3 +21,5 @@ Thumbs.db
 /scripts/data_collection/paper_scans_train.csv
 /scripts/data_collection/paper_scans_test.csv
 /scripts/data_collection/.scan.lock
+
+/.paper-evaluation/

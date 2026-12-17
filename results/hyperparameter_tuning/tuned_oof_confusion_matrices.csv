@@ -1,0 +1,151 @@
+candidate_id,trial_id,actual,predicted,count
+C01,C01-T00,black matte paper,black matte paper,67
+C01,C01-T00,black matte paper,cardboard,6
+C01,C01-T00,black matte paper,colored craft paper,4
+C01,C01-T00,black matte paper,glossy paper,1
+C01,C01-T00,black matte paper,white printing paper,3
+C01,C01-T00,cardboard,black matte paper,2
+C01,C01-T00,cardboard,cardboard,80
+C01,C01-T00,cardboard,colored craft paper,2
+C01,C01-T00,cardboard,glossy paper,0
+C01,C01-T00,cardboard,white printing paper,3
+C01,C01-T00,colored craft paper,black matte paper,8
+C01,C01-T00,colored craft paper,cardboard,15
+C01,C01-T00,colored craft paper,colored craft paper,108
+C01,C01-T00,colored craft paper,glossy paper,0
+C01,C01-T00,colored craft paper,white printing paper,0
+C01,C01-T00,glossy paper,black matte paper,3
+C01,C01-T00,glossy paper,cardboard,0
+C01,C01-T00,glossy paper,colored craft paper,0
+C01,C01-T00,glossy paper,glossy paper,31
+C01,C01-T00,glossy paper,white printing paper,17
+C01,C01-T00,white printing paper,black matte paper,6
+C01,C01-T00,white printing paper,cardboard,0
+C01,C01-T00,white printing paper,colored craft paper,1
+C01,C01-T00,white printing paper,glossy paper,19
+C01,C01-T00,white printing paper,white printing paper,75
+C02,C02-T03,black matte paper,black matte paper,81
+C02,C02-T03,black matte paper,cardboard,0
+C02,C02-T03,black matte paper,colored craft paper,0
+C02,C02-T03,black matte paper,glossy paper,0
+C02,C02-T03,black matte paper,white printing paper,0
+C02,C02-T03,cardboard,black matte paper,3
+C02,C02-T03,cardboard,cardboard,81
+C02,C02-T03,cardboard,colored craft paper,1
+C02,C02-T03,cardboard,glossy paper,1
+C02,C02-T03,cardboard,white printing paper,1
+C02,C02-T03,colored craft paper,black matte paper,5
+C02,C02-T03,colored craft paper,cardboard,9
+C02,C02-T03,colored craft paper,colored craft paper,106
+C02,C02-T03,colored craft paper,glossy paper,0
+C02,C02-T03,colored craft paper,white printing paper,11
+C02,C02-T03,glossy paper,black matte paper,0
+C02,C02-T03,glossy paper,cardboard,0
+C02,C02-T03,glossy paper,colored craft paper,0
+C02,C02-T03,glossy paper,glossy paper,22
+C02,C02-T03,glossy paper,white printing paper,29
+C02,C02-T03,white printing paper,black matte paper,0
+C02,C02-T03,white printing paper,cardboard,0
+C02,C02-T03,white printing paper,colored craft paper,2
+C02,C02-T03,white printing paper,glossy paper,21
+C02,C02-T03,white printing paper,white printing paper,78
+C03,C03-T03,black matte paper,black matte paper,81
+C03,C03-T03,black matte paper,cardboard,0
+C03,C03-T03,black matte paper,colored craft paper,0
+C03,C03-T03,black matte paper,glossy paper,0
+C03,C03-T03,black matte paper,white printing paper,0
+C03,C03-T03,cardboard,black matte paper,3
+C03,C03-T03,cardboard,cardboard,82
+C03,C03-T03,cardboard,colored craft paper,1
+C03,C03-T03,cardboard,glossy paper,0
+C03,C03-T03,cardboard,white printing paper,1
+C03,C03-T03,colored craft paper,black matte paper,5
+C03,C03-T03,colored craft paper,cardboard,8
+C03,C03-T03,colored craft paper,colored craft paper,107
+C03,C03-T03,colored craft paper,glossy paper,0
+C03,C03-T03,colored craft paper,white printing paper,11
+C03,C03-T03,glossy paper,black matte paper,0
+C03,C03-T03,glossy paper,cardboard,0
+C03,C03-T03,glossy paper,colored craft paper,0
+C03,C03-T03,glossy paper,glossy paper,18
+C03,C03-T03,glossy paper,white printing paper,33
+C03,C03-T03,white printing paper,black matte paper,0
+C03,C03-T03,white printing paper,cardboard,0
+C03,C03-T03,white printing paper,colored craft paper,2
+C03,C03-T03,white printing paper,glossy paper,15
+C03,C03-T03,white printing paper,white printing paper,84
+C04,C04-T00,black matte paper,black matte paper,66
+C04,C04-T00,black matte paper,cardboard,4
+C04,C04-T00,black matte paper,colored craft paper,4
+C04,C04-T00,black matte paper,glossy paper,1
+C04,C04-T00,black matte paper,white printing paper,6
+C04,C04-T00,cardboard,black matte paper,5
+C04,C04-T00,cardboard,cardboard,79
+C04,C04-T00,cardboard,colored craft paper,3
+C04,C04-T00,cardboard,glossy paper,0
+C04,C04-T00,cardboard,white printing paper,0
+C04,C04-T00,colored craft paper,black matte paper,7
+C04,C04-T00,colored craft paper,cardboard,17
+C04,C04-T00,colored craft paper,colored craft paper,107
+C04,C04-T00,colored craft paper,glossy paper,0
+C04,C04-T00,colored craft paper,white printing paper,0
+C04,C04-T00,glossy paper,black matte paper,3
+C04,C04-T00,glossy paper,cardboard,0
+C04,C04-T00,glossy paper,colored craft paper,0
+C04,C04-T00,glossy paper,glossy paper,33
+C04,C04-T00,glossy paper,white printing paper,15
+C04,C04-T00,white printing paper,black matte paper,7
+C04,C04-T00,white printing paper,cardboard,1
+C04,C04-T00,white printing paper,colored craft paper,1
+C04,C04-T00,white printing paper,glossy paper,22
+C04,C04-T00,white printing paper,white printing paper,70
+C05,C05-T18,black matte paper,black matte paper,79
+C05,C05-T18,black matte paper,cardboard,0
+C05,C05-T18,black matte paper,colored craft paper,1
+C05,C05-T18,black matte paper,glossy paper,0
+C05,C05-T18,black matte paper,white printing paper,1
+C05,C05-T18,cardboard,black matte paper,4
+C05,C05-T18,cardboard,cardboard,78
+C05,C05-T18,cardboard,colored craft paper,1
+C05,C05-T18,cardboard,glossy paper,0
+C05,C05-T18,cardboard,white printing paper,4
+C05,C05-T18,colored craft paper,black matte paper,2
+C05,C05-T18,colored craft paper,cardboard,18
+C05,C05-T18,colored craft paper,colored craft paper,103
+C05,C05-T18,colored craft paper,glossy paper,0
+C05,C05-T18,colored craft paper,white printing paper,8
+C05,C05-T18,glossy paper,black matte paper,0
+C05,C05-T18,glossy paper,cardboard,2
+C05,C05-T18,glossy paper,colored craft paper,0
+C05,C05-T18,glossy paper,glossy paper,26
+C05,C05-T18,glossy paper,white printing paper,23
+C05,C05-T18,white printing paper,black matte paper,0
+C05,C05-T18,white printing paper,cardboard,2
+C05,C05-T18,white printing paper,colored craft paper,2
+C05,C05-T18,white printing paper,glossy paper,24
+C05,C05-T18,white printing paper,white printing paper,73
+C06,C06-T09,black matte paper,black matte paper,70
+C06,C06-T09,black matte paper,cardboard,4
+C06,C06-T09,black matte paper,colored craft paper,2
+C06,C06-T09,black matte paper,glossy paper,2
+C06,C06-T09,black matte paper,white printing paper,3
+C06,C06-T09,cardboard,black matte paper,2
+C06,C06-T09,cardboard,cardboard,83
+C06,C06-T09,cardboard,colored craft paper,2
+C06,C06-T09,cardboard,glossy paper,0
+C06,C06-T09,cardboard,white printing paper,0
+C06,C06-T09,colored craft paper,black matte paper,8
+C06,C06-T09,colored craft paper,cardboard,17
+C06,C06-T09,colored craft paper,colored craft paper,106
+C06,C06-T09,colored craft paper,glossy paper,0
+C06,C06-T09,colored craft paper,white printing paper,0
+C06,C06-T09,glossy paper,black matte paper,2
+C06,C06-T09,glossy paper,cardboard,0
+C06,C06-T09,glossy paper,colored craft paper,0
+C06,C06-T09,glossy paper,glossy paper,36
+C06,C06-T09,glossy paper,white printing paper,13
+C06,C06-T09,white printing paper,black matte paper,4
+C06,C06-T09,white printing paper,cardboard,1
+C06,C06-T09,white printing paper,colored craft paper,0
+C06,C06-T09,white printing paper,glossy paper,36
+C06,C06-T09,white printing paper,white printing paper,60

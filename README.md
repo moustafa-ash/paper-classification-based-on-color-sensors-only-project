@@ -153,8 +153,8 @@ The figures below show the historical training snapshot and selected development
 
 ## Next milestones
 
-1. Establish a baseline and compare models on the five fixed development folds using only sensor readings and features derived from them.
-2. Select the pipeline using validation results and refit it on all 451 development scans.
+1. Review the [development model comparisons](notebooks/06_Model_Selection.ipynb) and [hyperparameter tuning](notebooks/07_Hyperparameter_Tuning.ipynb). The selected configuration was refitted on all 451 development scans.
+2. Verify the locked candidate and follow the [owner evaluation handoff](docs/research/jana-tuning-and-evaluation.md). Confirm the custodian and access history before issuing approval.
 3. Evaluate the selected model on held-out data. Report macro F1, accuracy, per-class metrics, and where the model confuses paper types. Qualify conclusions according to the evaluation design.
 4. Write the course paper in [`docs/research/`](docs/research/) using the [IEEE conference template](https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/authoring-tools-and-templates/). Include an abstract, index terms, introduction, related work, methods, results, discussion, conclusion, and numbered references. Follow the template's figure and table conventions.
 
