@@ -1,0 +1,12 @@
+sheet_id,class,scans,correct_scans,scan_accuracy
+TEST-BM01,black matte paper,6,6,1.0
+TEST-BM05,black matte paper,6,6,1.0
+TEST-C01,colored craft paper,5,3,0.6
+TEST-C03,colored craft paper,7,7,1.0
+TEST-C04,colored craft paper,9,9,1.0
+TEST-CB02,cardboard,3,3,1.0
+TEST-CB03,cardboard,14,14,1.0
+TEST-G01,glossy paper,7,2,0.2857142857142857
+TEST-G03,glossy paper,7,3,0.42857142857142855
+TEST-W01,white printing paper,8,7,0.875
+TEST-W06,white printing paper,8,3,0.375

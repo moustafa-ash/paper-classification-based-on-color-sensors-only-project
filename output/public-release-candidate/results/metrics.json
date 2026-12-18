@@ -1,0 +1,10 @@
+{
+  "dataset_version": "2026-12-16",
+  "independent_test_samples": 80,
+  "independent_test_sheets": 11,
+  "accuracy": 0.7875,
+  "macro_f1": 0.7641642567958357,
+  "mean_sheet_accuracy": 0.7785714285714286,
+  "model_sha256": "29706c210d5269ef7b2f087d48afcb491bd6de28a944864d5bd8babc3651d046",
+  "selected_pipeline_sha256": "44a99666cf849dd0514f9fbdaf5a4b400daad86c235a41e7b3b86a85ec038867"
+}
