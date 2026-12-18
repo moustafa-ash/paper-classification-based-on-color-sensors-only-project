@@ -90,3 +90,13 @@ use completed aggregate outputs.
 | Independent confusion matrix for 80 scans, with actual labels as rows. | [PNG](../../images/figures/08_independent_confusion_matrix.png) · [PDF](../../images/figures/08_independent_confusion_matrix.pdf) |
 | Independent precision, recall, and F1 by paper class. | [PNG](../../images/figures/08_independent_per_class.png) · [PDF](../../images/figures/08_independent_per_class.pdf) |
 | Accuracy and correct scan counts for each of the 11 held-out sheets. | [PNG](../../images/figures/08_independent_per_sheet.png) · [PDF](../../images/figures/08_independent_per_sheet.pdf) |
+
+## Locked model structure
+
+Regenerate with `python -m scripts.plot_locked_model` using the pinned modeling environment. The script checks the locked C03-T03 model hash and reads the verified December 16 development partition (451 scans). The decision grid uses synthetic combinations of clear frequency and red proportion at the green-proportion quartiles of that partition. The structural plots describe the fitted model.
+
+| Caption | Files |
+| --- | --- |
+| Decision regions of C03-T03 at three fixed green proportions. | [PNG](../../images/figures/09_selected_model_decision_regions.png) · [PDF](../../images/figures/09_selected_model_decision_regions.pdf) |
+| Depths, initial split features and impurity-based importance of the 200 fitted trees. | [PNG](../../images/figures/09_selected_forest_structure.png) · [PDF](../../images/figures/09_selected_forest_structure.pdf) |
+| First three levels of the first fitted decision tree, with standardized features. | [PNG](../../images/figures/09_selected_forest_example_tree.png) · [PDF](../../images/figures/09_selected_forest_example_tree.pdf) |
