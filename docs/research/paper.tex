@@ -1,63 +1,139 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{graphicx}
+\usepackage{url}
 \graphicspath{{../../images/figures/}}
 \begin{document}
-\title{Classifying Five Paper Types Using Four Low-Cost Color Sensor Channels}
-\author{\IEEEauthorblockN{Course project team}
-\IEEEauthorblockA{Author order and affiliations pending team confirmation}}
+\title{Is a Color Sensor Enough to Classify Five Paper Types? An Independent-Sheet Evaluation}
+\author{
+\IEEEauthorblockN{
+Moustafa Mohamed, Omar Nassret, Omar Osama, Nour Elhawary,\\
+Taha Mohamed, Ibrahim Hossam, Bouthina Mohamed, Hana Ahmed,\\
+Farida Mohamed, and Jana Bassem
+}
+\IEEEauthorblockA{
+Computer \& Communication Engineering Program\\
+Alexandria National University\\
+Alexandria, Egypt
+}
+}
 \maketitle
+
 \begin{abstract}
-We study whether a low-cost color sensor can classify five paper types from red, green, blue, and clear frequency readings. On 451 development scans, the selected random forest achieved 78.42\% mean macro F1 and 82.52\% mean accuracy across five fixed validation folds. Glossy paper was particularly difficult to distinguish from white printing paper. These are development estimates following model selection. Independent evaluation on 80 scans from 11 reserved sheets is pending.
+This study evaluates whether a low-cost color sensor can classify black matte paper, cardboard, colored craft paper, glossy paper, and white printing paper. A random forest selected on 451 development scans achieved 78.42\% mean macro F1 across five fixed validation folds. The locked model correctly classified 63 of 80 independent scans from 11 sheets, yielding 78.75\% accuracy, 76.42\% macro F1, and 77.86\% mean sheet accuracy. It recognized only 5 of 14 glossy scans, assigning the remaining 9 to white printing paper. The results support a prototype under the sampled conditions and show that the sensor alone is insufficient for dependable unattended sorting across all five classes. Controlled illumination and low-cost measurements of directional or near-infrared reflectance are proposed for follow-up.
 \end{abstract}
+
 \begin{IEEEkeywords}
-paper classification, color sensing, random forest, grouped validation
+paper classification, color sensing, random forest, independent-sheet evaluation
 \end{IEEEkeywords}
+
 \section{Introduction}
-A low-cost optical sensor could provide input for paper sorting if its readings distinguish the materials encountered at the sorting station. We ask whether four frequency channels distinguish black matte paper, cardboard, colored craft paper, glossy paper, and white printing paper.
+A low-cost optical sensor could simplify paper sorting where hardware is limited. Its signal depends on illumination and paper appearance, so paper types with overlapping optical responses may be difficult to distinguish. We ask whether a single color sensor provides enough information for a five-class sorter. We compare sensor features and classifiers on development data, then measure the locked model's performance on held-out physical sheets.
+
 \section{Related Work}
-Random forests combine randomized decision trees \cite{breiman}. We compare this ensemble with simpler baselines and other classifiers. Synthetic Minority Over-sampling Technique (SMOTE) augments minority classes by interpolation \cite{chawla}. We compare it with class weighting and exploratory Gaussian perturbation on matched folds.
+Random forests combine randomized decision trees \cite{breiman}. We compare this ensemble with simpler baselines and other classifier families. The Synthetic Minority Over-sampling Technique (SMOTE) interpolates between minority-class observations \cite{chawla}. We evaluate it alongside class weighting and exploratory Gaussian perturbation using fixed validation folds.
+
 \section{Methods}
-\subsection{Apparatus and Dataset}
-An ESP32 records red, green, blue, and clear output frequencies from the TCS3200 color sensor on a GY-31 module. Operators assign paper-type labels to spot measurements. The collection team must confirm the actual illumination, distance, and sensor geometry before submission.
+\subsection{Apparatus and Data}
+A NodeMCU ESP-32S V1.1 reads a TCS3200 on a GY-31 module. The TCS3200 converts the selected red, green, blue, or clear photodiode response into an output frequency \cite{tcs}. The acquisition firmware selects each channel in sequence and estimates frequency from the mean high duration of five pulses, assuming a nominal 50\% duty cycle. The logger pairs readings with operator-assigned class labels. The model uses only the four frequencies and their derivatives.
 
-The frozen December 16 release contains 531 scans, including 451 for development and 80 from 11 reserved sheets. The five development folds contain 94, 90, 89, 89, and 89 scans. Each known sheet stays within one partition and fold. The 250 legacy scans have unknown sheet identities and colors. Predictors are restricted to the four sensor channels and their derivatives.
-\subsection{Model Selection}
-We screened nine classifiers, five feature sets, and four imbalance strategies. Compatibility constraints yielded 156 configurations. Learned transformations and resampling used training observations only. Validation used original scans. SMOTE used training neighbors, and Gaussian perturbation assumed a relative noise scale of 2\% because fixed-spot calibration was unavailable.
+The frozen December 16, 2026 dataset contains 531 real scans. We used 451 scans for development and reserved 80 scans from 11 newly collected sheets for independent evaluation. All scans from a known sheet stayed in one partition and, within development, in one validation fold. The five folds contain 94, 90, 89, 89, and 89 scans. The 250 legacy scans have unknown sheet identities and colors. Only newly collected sheets with recorded IDs were eligible for the independent partition.
 
-We tuned six candidates selected for performance, consistency, glossy recall, and model diversity. The search evaluated 144 trials on the same five folds. Mean macro F1 determined ranking. The selected random forest used 200 trees, maximum depth 12, square-root feature sampling, and seed 42. Its inputs were clear frequency and the red and green fractions of total RGB frequency. We fitted scaling and the classifier on all 451 development scans.
+\subsection{Model Selection and Refit}
+We screened nine classifiers, five feature sets, and four imbalance strategies. Compatibility constraints yielded 156 configurations and 780 fold evaluations. The majority-class model provided a baseline. We fitted learned scaling, class weights, and resampling on training folds and scored the original validation scans. SMOTE used training-fold neighbors. Gaussian augmentation assumed a 2\% relative noise scale for sensitivity analysis because fixed-spot calibration was unavailable.
+
+We shortlisted six configurations based on performance, fold variability, glossy recall, and model diversity. We assessed 144 tuning trials on the same folds and ranked them by mean macro F1. The selected configuration, C03-T03, used a 200-tree random forest with maximum depth 12, square-root feature sampling, and seed 42. Its three inputs were clear frequency, red frequency divided by the sum of RGB frequencies, and the corresponding green fraction. We refitted the scaler and classifier on all 451 development scans without weighting or resampling.
+
+\subsection{Independent Evaluation}
+The team locked the model, selection record, and evaluation code before scoring the reserved sheets. The designated custodian approved the exact release, and evaluation ran once using repository revision \texttt{4cedecf}. We report pooled scan accuracy and macro F1, per-class precision, recall, F1 and support, and the confusion counts. Mean sheet accuracy is the unweighted average of 11 within-sheet scan accuracies, giving each sheet equal weight.
+
 \section{Results}
-\begin{table}[htbp]
-\caption{Mean development validation performance}
+\subsection{Development Screening}
+For the unweighted random forest, clear frequency alone achieved 45.58\% mean macro F1, relative RGB achieved 68.09\%, and combining those inputs achieved 77.47\% before tuning. The selected trial reached 78.42\% mean macro F1 and 82.52\% mean accuracy, with a macro F1 standard deviation of 4.47 percentage points across folds. The runner-up reached 78.23\% mean macro F1 and had higher glossy recall. In the pooled development predictions, C03-T03 recognized 18 of 51 glossy scans. The remaining 33 were classified as white printing paper.
+
+\subsection{Independent Test}
+C03-T03 correctly classified 63 of 80 independent scans (78.75\% accuracy), with 76.42\% macro F1. Fig.~\ref{fig:comparison} compares the estimates. The development values are means across the folds used for selection. The independent values are pooled across scans from held-out sheets.
+
+\begin{figure}[!t]
 \centering
-\begin{tabular}{lrr}
+\includegraphics[width=\columnwidth]{08_development_vs_independent.pdf}
+\caption{Mean development-fold scores and pooled independent scores. The bars summarize different evaluation populations.}
+\label{fig:comparison}
+\end{figure}
+
+Black matte and cardboard each reached 100\% recall on their reserved scans, and colored craft reached 90.48\%. Glossy recall was 35.71\%. White printing paper recall was 62.50\%. Table~\ref{tab:class} and Fig.~\ref{fig:class} give the class metrics. Fig.~\ref{fig:confusion} shows that 9 of 14 glossy scans were predicted as white printing paper and 6 of 16 white printing scans were predicted as cardboard.
+
+\begin{table}[!t]
+\caption{Per-Class Performance on the Independent Scans}
+\label{tab:class}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
 \hline
-Configuration & Macro F1 (\%) & Accuracy (\%)\\
+Actual class & Scans & Precision & Recall & F1 \\
 \hline
-Majority baseline & 9.00 & 29.05\\
-Best original macro F1 & 77.76 & 80.12\\
-Original C03 & 77.47 & 81.64\\
-Tuned C02 & 78.23 & 81.64\\
-Selected C03-T03 & 78.42 & 82.52\\
+Black matte & 12 & 85.71 & 100.00 & 92.31 \\
+Cardboard & 17 & 73.91 & 100.00 & 85.00 \\
+Colored craft & 21 & 100.00 & 90.48 & 95.00 \\
+Glossy & 14 & 100.00 & 35.71 & 52.63 \\
+White printing & 16 & 52.63 & 62.50 & 57.14 \\
+\hline
+Macro average & 80 & 82.45 & 77.74 & 76.42 \\
 \hline
 \end{tabular}
+
+\smallskip
+\footnotesize Precision, recall, and F1 are percentages.
 \end{table}
 
-For the unweighted random forest, clear frequency alone yielded 45.58\% macro F1. Relative RGB yielded 68.09\%, and their combined representation yielded 77.47\% before tuning. The selected model's macro F1 varied by 4.47 percentage points in standard deviation across folds. Of 51 glossy development scans, 18 were classified correctly and 33 as white printing paper.
-\begin{figure}[htbp]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{07_selected_per_class_metrics.pdf}
-\caption{Pooled out-of-fold precision, recall, and F1 for the selected pipeline on the development partition.}
+\includegraphics[width=\columnwidth]{08_independent_per_class.pdf}
+\caption{Precision, recall, and F1 for each class on the 80 independent scans.}
+\label{fig:class}
 \end{figure}
-\subsection{Independent Evaluation}
-Pending the authorized run. Report accuracy, macro F1, per-class metrics, the labeled confusion matrix, and accuracy for each reserved sheet.
-\section{Discussion}
-Both reflected intensity and relative channel information helped distinguish the development samples. Color, material, finish, and acquisition conditions may affect the signal together. The cause of glossy-paper errors remains undetermined. The winning model's 0.19-point macro F1 lead over C02 is small relative to the observed fold variability.
 
-Unknown legacy sheet identities allow correlated scans to cross development folds. Reusing the folds for screening and tuning can inflate estimates for unseen sheets. The Windows replay reproduced the overall winner but differed on some trials. Synthetic samples add no independent sheets. The reserved cohort contains two or three sheets per class and supports a pilot assessment under the sampled conditions.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{08_independent_confusion_matrix.pdf}
+\caption{Independent confusion matrix. Values are scan counts. Column codes BM, CB, CC, GL, and WP indicate black matte, cardboard, colored craft, glossy, and white printing paper, respectively.}
+\label{fig:confusion}
+\end{figure}
+
+Mean sheet accuracy was 77.86\%, and individual sheet accuracy ranged from 28.57\% to 100\% (Fig.~\ref{fig:sheets}). The two glossy sheets scored 2/7 and 3/7. The two white printing sheets scored 7/8 and 3/8, illustrating how pooled class scores can mask variation across sheets.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{08_independent_per_sheet.pdf}
+\caption{Accuracy for each independent sheet. Labels give correct scans over total scans. The dashed line marks the unweighted sheet mean of 77.86\%. Sheet codes omit the collection prefix.}
+\label{fig:sheets}
+\end{figure}
+
+\section{Discussion}
+\subsection{Study Limitations}
+The independent set contains only 11 sheets and two or three sheets per class. Multiple scans of the same sheet are correlated, and the number of scans varies by sheet. The metrics describe a pilot under the sampled conditions. They cannot establish performance across suppliers, paper batches, lighting conditions, or a moving sorter. Paper color, coating, finish, and other material properties may be confounded. The apparatus records do not establish a calibrated illumination level, viewing angle, or standoff distance. The errors therefore cannot be attributed to a single optical property.
+
+Unknown legacy sheet IDs allow correlated samples to cross development folds. Reusing folds for screening and tuning can make development results optimistic. A Windows replay reproduced the overall winner and fitted model but differed on some other trials. Synthetic examples add no independent sheets. No added sensor, calibrated gloss measurement, or hardware ablation was evaluated in this run.
+
+\subsection{Recommendations for a Low-Cost Follow-Up}
+\textit{Stabilize the existing scanner first.} Use a dark shroud, a fixed standoff and angle, and a regulated LED. Record dark and reference readings. Repeat fixed-spot measurements to check drift and estimate real sensor noise, and collect more identified sheets from different suppliers and colors.
+
+\textit{Prioritize a gloss channel.} Add an LED and a photodiode at a fixed specular angle. Compare the directional return with the diffuse reading from the existing sensor or a second off-axis detector. Paper gloss standards use a specified optical geometry \cite{iso}. A low-cost prototype can borrow this principle with a silicon photodiode such as the BPW34 \cite{bpw}. The feature targets the glossy-to-white confusion. It would need calibration before it could be interpreted as a gloss measurement.
+
+\textit{Test near-infrared reflectance as a second option.} A short-range LED and phototransistor pair such as the TCRT5000 provides an analog reflectance channel at a different wavelength \cite{tcrt}. Control its mounting distance and test whether it adds information after the color features. Prototype each addition separately, retain the ESP32 and color sensor, and record component cost and scan time. Compare color-only, gloss-enhanced, and near-infrared variants on the same new sheets using fixed groups. Reserve a fresh independent set and report macro F1, glossy and white printing recall, sheet accuracy, and the fraction sent to manual review if a confidence threshold is used.
+
 \section{Conclusion}
-The development experiment supports further evaluation of four-channel sensing for the five-class task. Glossy paper remains a weakness. Independent results are required to assess performance on new sheets.
+A low-cost color sensor was sufficient for a proof of concept under the sampled conditions. The locked system correctly recognized nearly four in five independent scans. It was insufficient on its own for dependable unattended sorting across all five classes, especially where glossy paper must be separated from white printing paper. Start with a more consistent measurement fixture, then test whether directional or near-infrared reflectance improves the weak classes on a larger set of independent sheets. Automated sorting should depend on an application-specific accuracy target verified on those sheets.
+
+\section*{Acknowledgment}
+We thank Dr. Mohamed Mustafa Badr Mustafa Ismail for teaching the course and supervising this project.
+
 \begin{thebibliography}{00}
 \bibitem{breiman} L. Breiman, Random forests, \emph{Machine Learning}, vol. 45, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
 \bibitem{chawla} N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, SMOTE: Synthetic minority over-sampling technique, \emph{J. Artif. Intell. Res.}, vol. 16, pp. 321--357, 2002, doi: 10.1613/jair.953.
+\bibitem{tcs} ams, \emph{TCS3200 Programmable Color Light-to-Frequency Converter}, datasheet DS000107.
+\bibitem{iso} ISO 8254-2:2016, \emph{Paper and board---Measurement of specular gloss---Part 2: 75 degree gloss with a parallel beam, DIN method}, 2016.
+\bibitem{bpw} Vishay Semiconductors, \emph{BPW34, BPW34S Silicon PIN Photodiode}, datasheet 81521. [Online]. Available: \url{https://www.vishay.com/docs/81521/bpw34.pdf}
+\bibitem{tcrt} Vishay Semiconductors, \emph{TCRT5000, TCRT5000L Reflective Optical Sensor With Transistor Output}, datasheet 83760. [Online]. Available: \url{https://www.vishay.com/docs/83760/tcrt5000.pdf}
 \end{thebibliography}
 \end{document}

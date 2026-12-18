@@ -4,6 +4,14 @@ This university machine learning project studies whether readings from a low-cos
 
 **Research question:** Is a color sensor enough to classify paper types?
 
+## Completed evaluation and paper
+
+The selected Random Forest, C03-T03, was refitted on 451 development scans. Its mean five-fold development macro F1 was **78.42%**, with **82.52%** mean accuracy. Screening and tuning used the same fixed folds.
+
+The locked model was evaluated once on **80 independent scans from 11 sheets**. It correctly classified 63 scans, with **78.75% accuracy**, **76.42% macro F1**, and **77.86% unweighted mean sheet accuracy**. Glossy recall was 5/14 (35.71%). See the [paper PDF](output/pdf/paper.pdf), [editable source](docs/research/paper.tex), and [figure index](docs/research/figure-index.md).
+
+The color sensor supported a proof of concept under the sampled conditions. Glossy errors show that it was insufficient on its own for dependable unattended sorting across all five classes. The independent cohort was small, scans from the same sheet are correlated, and 250 legacy development scans lack sheet IDs. The paper proposes controlled lighting and geometry, followed by tests of inexpensive directional or infrared reflectance sensors.
+
 ## Hardware and data collection
 
 A NodeMCU ESP-32S V1.1 reads the frequency output of a GY-31 module with a TCS3200 color sensor. Pressing the scan button triggers the firmware to measure red, green, blue, and clear channels.
@@ -151,12 +159,9 @@ The figures below show the historical training snapshot and selected development
 | Farida Mohamed | Model selection, training, pipeline development, testing, and iteration |
 | Jana Bassem | Model selection, training, pipeline development, testing, and iteration |
 
-## Next milestones
+## Project status
 
-1. Review the [development model comparisons](notebooks/06_Model_Selection.ipynb) and [hyperparameter tuning](notebooks/07_Hyperparameter_Tuning.ipynb). The selected configuration was refitted on all 451 development scans.
-2. Verify the locked candidate and follow the [owner evaluation handoff](docs/research/jana-tuning-and-evaluation.md). Confirm the custodian and access history before issuing approval.
-3. Evaluate the selected model on held-out data. Report macro F1, accuracy, per-class metrics, and where the model confuses paper types. Qualify conclusions according to the evaluation design.
-4. Write the course paper in [`docs/research/`](docs/research/) using the [IEEE conference template](https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/authoring-tools-and-templates/). Include an abstract, index terms, introduction, related work, methods, results, discussion, conclusion, and numbered references. Follow the template's figure and table conventions.
+Model selection, tuning, full-development refit, and the one-time independent evaluation are complete. The [evaluation summary](results/evaluation/README.md) links the aggregate figures and the paper. The paper records the study limitations and follow-up recommendations. Confirm course submission requirements and hardware conditions before submitting.
 
 ## Contributing
 

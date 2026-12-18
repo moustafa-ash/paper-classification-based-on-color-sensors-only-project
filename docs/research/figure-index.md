@@ -75,3 +75,18 @@ are recorded in commit `2533ef1d7fc43c7c9ef19cbf81dd5e6872f7232b`.
 | Successful tuning trials by candidate. Diamonds mark the best trial per candidate. | [PNG](../../images/figures/07_hyperparameter_search.png) · [PDF](../../images/figures/07_hyperparameter_search.pdf) |
 | Macro F1 on each frozen development fold for each candidate’s best trial. | [PNG](../../images/figures/07_validation_fold_consistency.png) · [PDF](../../images/figures/07_validation_fold_consistency.pdf) |
 | Pooled out-of-fold precision, recall and F1 for the selected pipeline. | [PNG](../../images/figures/07_selected_per_class_metrics.png) · [PDF](../../images/figures/07_selected_per_class_metrics.pdf) |
+
+## Independent evaluation
+
+Source: the one-time custodian evaluation of C03-T03 at merged code revision
+`4cedecfe66c98464b8c7ed4c6371da11e9135753`. Dataset: December 16, 2026 frozen
+independent partition, 80 real scans on 11 sheets. The [paper](paper.tex)
+uses the following vector figures. [Regeneration instructions](../../results/evaluation/README.md)
+use completed aggregate outputs.
+
+| Caption | Files |
+| --- | --- |
+| Mean development-fold accuracy and macro F1 beside pooled scores on 80 independent scans. | [PNG](../../images/figures/08_development_vs_independent.png) · [PDF](../../images/figures/08_development_vs_independent.pdf) |
+| Independent confusion matrix for 80 scans, with actual labels as rows. | [PNG](../../images/figures/08_independent_confusion_matrix.png) · [PDF](../../images/figures/08_independent_confusion_matrix.pdf) |
+| Independent precision, recall, and F1 by paper class. | [PNG](../../images/figures/08_independent_per_class.png) · [PDF](../../images/figures/08_independent_per_class.pdf) |
+| Accuracy and correct scan counts for each of the 11 held-out sheets. | [PNG](../../images/figures/08_independent_per_sheet.png) · [PDF](../../images/figures/08_independent_per_sheet.pdf) |
