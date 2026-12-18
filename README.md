@@ -16,6 +16,10 @@ The color sensor supported a proof of concept under the sampled conditions. Glos
 
 The local website includes Hana's live paper classifier and an interactive research dashboard. It uses the locked C03-T03 Random Forest trained on 451 development scans. The server checks the bundled model's integrity at startup.
 
+![Prediction page](images/website/prediction.png)
+
+![Research dashboard](images/website/dashboard.png)
+
 From the repository root, with Python 3.10 or newer, run:
 
 ```sh
