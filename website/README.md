@@ -26,3 +26,18 @@ Keep the sheet position, lighting, and sensor distance consistent with the train
 The browser reads the existing firmware at 115200 baud. It handles `SCAN_BEGIN`, `SCAN,red,green,blue,clear`, and `ERROR` messages. It sends the readings to the local Python server as JSON using the four channel names with the `_hz` suffix. Recent results are held in the current browser page.
 
 The bundled model contains the fitted scaler and all 200 trees exported from `jana_selected_pipeline.joblib`. The server applies the pipeline's feature formulas, scaling, float32 conversion, and tree averaging using standard Python. The model was exported without retraining. To reproduce the export, install NumPy 2.5.5 and joblib 1.6.0 in a separate developer environment and run `python export_model.py PATH_TO_ORIGINAL_JOBLIB`. The export tool checks the hash of the original release.
+
+
+## Live scanner integration check
+
+On December 18, 2026, Chrome's prediction history showed successful USB scanner responses. The operator identified the following physical samples:
+
+| Actual paper | Observed prediction | Result |
+| --- | --- | --- |
+| Black matte | Black matte | Correct (serial-to-API check) |
+| White printing | White printing | Correct (Chrome USB) |
+| Colored craft | Black matte on at least one scan | Misclassified (Chrome USB) |
+| Glossy | Colored craft | Misclassified (Chrome USB) |
+| Cardboard | Sample unavailable | Pending |
+
+These demonstration observations establish connectivity and illustrate classification errors. The operator confirmed the sample labels, and the browser showed successful predictions. The scans are outside the recorded independent evaluation, which remains the basis for the reported research metrics.
