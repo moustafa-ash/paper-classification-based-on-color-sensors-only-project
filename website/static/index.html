@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Classifier</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Paper Classifier home">
+        <span class="brand-icon" aria-hidden="true"><i></i></span> Paper Classifier
+      </a>
+      <nav class="nav"><a href="/" aria-current="page">Predict</a><a href="/dashboard">Research dashboard</a></nav>
+      <span class="status" id="status" aria-live="polite"><i></i><span>Scanner offline</span></span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-text">
+        <h1 id="page-title">Identify a<br>paper sample.</h1>
+        <p>Connect your ESP32 scanner, insert a sheet, and press the physical <strong>SCAN</strong> button.</p>
+        <div class="actions">
+          <button id="connect" class="primary">Connect scanner</button>
+          <button id="sample" class="secondary">Try a sample</button>
+        </div>
+        <p class="hint">C03-T03 · 200-tree Random Forest · model integrity checked at startup</p>
+        <p class="hint" id="connection-help">Use USB with Chrome or Edge.</p>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <div class="scanner">
+          <div class="slot"></div>
+          <div class="sheet">
+            <div class="sheet-lines"></div>
+            <div class="scan-line"></div>
+          </div>
+          <div class="scanner-lights"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <div class="results">
+      <section class="card prediction" aria-labelledby="prediction-heading">
+        <div class="card-header">
+          <h2 id="prediction-heading">Prediction</h2>
+          <span id="source" class="tag" hidden></span>
+        </div>
+        <div class="prediction-body" aria-live="polite">
+          <p class="label" id="paper-type">Awaiting a scan</p>
+          <p id="result-detail">Your predicted paper type will appear here.</p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="readings-heading">
+        <div class="card-header">
+          <h2 id="readings-heading">Sensor readings</h2>
+          <span class="unit">Hz</span>
+        </div>
+        <dl class="channels">
+          <div><dt><i class="red"></i>Red</dt><dd id="red_hz">—</dd></div>
+          <div><dt><i class="green"></i>Green</dt><dd id="green_hz">—</dd></div>
+          <div><dt><i class="blue"></i>Blue</dt><dd id="blue_hz">—</dd></div>
+          <div><dt><i class="clear"></i>Clear</dt><dd id="clear_hz">—</dd></div>
+        </dl>
+      </section>
+    </div>
+    <section class="card history" id="history" aria-labelledby="history-heading" hidden>
+      <div class="card-header"><h2 id="history-heading">Recent scans</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Time</th><th scope="col">Paper type</th><th scope="col">Source</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -12,6 +12,22 @@ The locked model was evaluated once on **80 independent scans from 11 sheets**. 
 
 The color sensor supported a proof of concept under the sampled conditions. Glossy errors show that it was insufficient on its own for dependable unattended sorting across all five classes. The independent cohort was small, scans from the same sheet are correlated, and 250 legacy development scans lack sheet IDs. The paper proposes controlled lighting and geometry, followed by tests of inexpensive directional or infrared reflectance sensors.
 
+## Website
+
+The local website includes Hana's live paper classifier and an interactive research dashboard. It uses the locked C03-T03 Random Forest trained on 451 development scans. The server checks the bundled model's integrity at startup.
+
+From the repository root, with Python 3.10 or newer, run:
+
+```sh
+python website/server.py
+```
+
+Open http://127.0.0.1:8000 in desktop Chrome or Edge. Select **Research dashboard** to explore the findings, or **Try a sample** to classify a recorded development scan. The server requires only Python's standard library.
+
+For live scans, connect the ESP32 with a USB data cable, close Arduino Serial Monitor and any logger, choose **Connect scanner**, and select the device's serial port. Place paper at the sensor and press the physical **SCAN** button. Keep the lighting, distance and position consistent with the collection setup. The board needs the project firmware in [arduino/paper_classifier](arduino/paper_classifier/paper_classifier.ino).
+
+If the port is missing, check the USB data cable and device driver. If the port is busy, close other serial applications. If connection is unavailable, use desktop Chrome or Edge and open the local server address. If the sensor reports an error, check its wiring and illumination.
+
 ## Hardware and data collection
 
 A NodeMCU ESP-32S V1.1 reads the frequency output of a GY-31 module with a TCS3200 color sensor. Pressing the scan button triggers the firmware to measure red, green, blue, and clear channels.
